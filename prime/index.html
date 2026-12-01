@@ -5,6 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes">
 <title>PRIME 2026 · Andinas Marketing</title>
 <script>window.PROYECTO = { id: "prime", nombre: "PRIME 2026" };</script>
+<script>
+// El año del título cambia solo: desde el 1 de enero de 2027 dice «PRIME 2027», y así cada año (hora de Colombia).
+(function () {
+ try {
+  var y = Number(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota", year: "numeric" }).format(new Date()));
+  if (!(y > 2026)) return;
+  var n = "PRIME " + y;
+  window.PROYECTO.nombre = n;
+  document.title = n + " · Andinas Marketing";
+  document.addEventListener("DOMContentLoaded", function () {
+   var h = document.getElementById("titulo");
+   if (h && /^PRIME 20\d{2}$/.test(h.textContent.trim())) h.textContent = n;
+  });
+ } catch (e) {}
+})();
+</script>
 <meta name="description" content="PRIME 2026 · Andinas Marketing: clientes retraídos, rankings, puntos, horarios y asistencia de operadores.">
 <meta name="theme-color" content="#0B0B0D">
 <meta property="og:title" content="PRIME 2026 · Andinas Marketing">
@@ -24,7 +40,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycbwPNWI_lbA2wCkYpPwyY8a
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "6116451fd863";
+ var HUELLA = "465f79c61f47";
  function revisarVersion() {
   if (document.getElementById("avisoVersion")) return;
   fetch(location.pathname + "?huella=" + Date.now(), {
@@ -19220,4 +19236,4 @@ const AV = {
 })();</script>
 </body>
 </html>
-<!-- var HUELLA = '6116451fd863' -->
+<!-- var HUELLA = '465f79c61f47' -->
