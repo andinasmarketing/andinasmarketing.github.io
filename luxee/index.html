@@ -24,7 +24,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycby3GwgzMEi7DcXUkfCtX9J
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "488c4c401672";
+ var HUELLA = "cab0f6e01f2b";
  function revisarVersion() {
   if (document.getElementById("avisoVersion")) return;
   fetch(location.pathname + "?huella=" + Date.now(), {
@@ -5709,7 +5709,7 @@ function mmRun(fn, args, listo) {
 
 (function() {
  const st = document.createElement("style");
- st.textContent = ".mm-h{font-size:15px;margin:18px 0 8px}.mm-h:first-child{margin-top:4px}.mm-cs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}.mm-c{border:1px solid var(--line,#d9d6cc);border-left:5px solid #2E9E6B;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45}.mm-c.mm-al{border-left-color:#B3312A;background:rgba(179,49,42,.07)}.mm-c.mm-pe{border-left-color:#C9A227}.mm-c ul{margin:6px 0 0 18px;padding:0}.mm-c small{opacity:.75}.mm-chs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.mm-ch{display:inline-block;border:1px solid var(--line,#d9d6cc);border-radius:999px;padding:2px 10px;font-size:12.5px;white-space:nowrap}.mm-ch.mm-si{border-color:#2E9E6B;background:rgba(46,158,107,.14);font-weight:600}.mm-ch.mm-se{border-style:dashed}.mm-bar{display:flex;align-items:center;gap:10px;margin:6px 0 10px;flex-wrap:wrap}.mm-bar b{min-width:150px;text-align:center}.mm-tw{overflow-x:auto}.mm-t{border-collapse:collapse;width:100%;font-size:13.5px}.mm-t th,.mm-t td{border:1px solid var(--line,#d9d6cc);padding:8px 10px;vertical-align:top;text-align:left}.mm-t th{white-space:nowrap;font-weight:600}.mm-t th.mm-hoy,.mm-t td.mm-hoy{background:rgba(201,162,39,.12)}.mm-t td .btn{margin-top:6px;padding:3px 10px;font-size:12px}.mm-ed{border:2px solid #C9A227;border-radius:14px;padding:14px 16px;margin-top:14px}.mm-ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 14px;margin:10px 0}.mm-ops label{display:flex;gap:7px;align-items:flex-start;font-size:13.5px;cursor:pointer}.mm-ops small{opacity:.7}.mm-nota{font-size:13px;opacity:.8;margin:6px 0}#avisoMmTar{position:fixed;left:16px;bottom:14px;z-index:59;width:min(420px,calc(100% - 32px));background:#fff;color:#16171B;border:2px solid #B3312A;border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.35);padding:12px 14px;font-size:13.5px;line-height:1.45;max-height:60vh;overflow:auto}#avisoMmTar[hidden]{display:none}#avisoMmTar ul{margin:4px 0 8px 18px;padding:0}#avisoMmTar .mm-bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}#avisoMmTar button{border:1px solid #16171B;background:#16171B;color:#fff;border-radius:999px;padding:5px 14px;font-size:13px;cursor:pointer}#avisoMmTar button.mm-g{background:transparent;color:#16171B}.mm-bus{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 12px}.mm-bus input{flex:1 1 260px;min-width:200px;padding:9px 12px;border:1px solid var(--line,#bbb);border-radius:10px;font-size:14px;background:#fff;color:#16171B}.mm-ch.mm-q{font-size:13.5px;padding:4px 6px 4px 12px;display:inline-flex;align-items:center;gap:6px}.mm-ch.mm-q button{border:0;background:rgba(0,0,0,.12);color:inherit;border-radius:50%;width:20px;height:20px;line-height:20px;padding:0;font-size:11px;cursor:pointer}.mm-le{font-size:12px;margin-top:6px;opacity:.75}.mm-le.mm-ley{color:#1F7A52;opacity:1;font-weight:600}#mmLeerDlg{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}#mmLeerDlg .mm-dl{background:#fff;color:#16171B;border-radius:18px;border:2px solid #C9A227;max-width:560px;width:100%;padding:22px 24px;font-size:15px;line-height:1.5;box-shadow:0 18px 48px rgba(0,0,0,.45);max-height:90vh;overflow:auto}#mmLeerDlg h3{margin:0 0 8px;font-size:19px}#mmLeerDlg .mm-chs{margin:12px 0}#mmLeerDlg .mm-ch{font-size:14px;padding:4px 12px;border-color:#16171B}#mmLeerDlg button{border:0;background:#16171B;color:#fff;border-radius:999px;padding:10px 26px;font-size:15px;font-weight:600;cursor:pointer;margin-top:6px}#mmLeerDlg button[disabled]{opacity:.6}#mmLeerDlg .mm-er{color:#B3312A;font-size:13px;margin-top:8px}#monMM{margin:0 0 14px}#monMM .mm-c{background:var(--card,transparent)}";
+ st.textContent = ".mm-h{font-size:15px;margin:18px 0 8px}.mm-h:first-child{margin-top:4px}.mm-cs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}.mm-c{border:1px solid var(--line,#d9d6cc);border-left:5px solid #2E9E6B;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45}.mm-c.mm-al{border-left-color:#B3312A;background:rgba(179,49,42,.07)}.mm-c.mm-pe{border-left-color:#C9A227}.mm-c ul{margin:6px 0 0 18px;padding:0}.mm-c small{opacity:.75}.mm-chs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.mm-ch{display:inline-block;border:1px solid var(--line,#d9d6cc);border-radius:999px;padding:2px 10px;font-size:12.5px;white-space:nowrap}.mm-ch.mm-si{border-color:#2E9E6B;background:rgba(46,158,107,.14);font-weight:600}.mm-ch.mm-se{border-style:dashed}.mm-bar{display:flex;align-items:center;gap:10px;margin:6px 0 10px;flex-wrap:wrap}.mm-bar b{min-width:150px;text-align:center}.mm-tw{overflow-x:auto}.mm-t{border-collapse:collapse;width:100%;font-size:13.5px}.mm-t th,.mm-t td{border:1px solid var(--line,#d9d6cc);padding:8px 10px;vertical-align:top;text-align:left}.mm-t th{white-space:nowrap;font-weight:600}.mm-t th.mm-hoy,.mm-t td.mm-hoy{background:rgba(201,162,39,.12)}.mm-t td .btn{margin-top:6px;padding:3px 10px;font-size:12px}.mm-ed{border:2px solid #C9A227;border-radius:14px;padding:14px 16px;margin-top:14px}.mm-ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 14px;margin:10px 0}.mm-ops label{display:flex;gap:7px;align-items:flex-start;font-size:13.5px;cursor:pointer}.mm-ops small{opacity:.7}.mm-nota{font-size:13px;opacity:.8;margin:6px 0}#avisoMmTar{position:fixed;left:16px;bottom:14px;z-index:59;width:min(420px,calc(100% - 32px));background:#fff;color:#16171B;border:2px solid #B3312A;border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.35);padding:12px 14px;font-size:13.5px;line-height:1.45;max-height:60vh;overflow:auto}#avisoMmTar[hidden]{display:none}#avisoMmTar ul{margin:4px 0 8px 18px;padding:0}#avisoMmTar .mm-bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}#avisoMmTar button{border:1px solid #16171B;background:#16171B;color:#fff;border-radius:999px;padding:5px 14px;font-size:13px;cursor:pointer}#avisoMmTar button.mm-g{background:transparent;color:#16171B}.mm-bus{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 12px}.mm-bw{position:relative;flex:1 1 260px;min-width:200px}.mm-dd{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:#fff;color:#16171B;border:1px solid #C9A227;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.22);max-height:260px;overflow:auto;padding:4px}.mm-dd[hidden]{display:none}.mm-op{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 12px;border-radius:8px;font-size:14px;cursor:pointer}.mm-op:hover,.mm-op.mm-sel{background:#F5EFD8}.mm-op small{font-size:12px;color:#8A6D1B;white-space:nowrap}.mm-no{padding:10px 12px;font-size:13.5px;color:#666}.mm-bus input{width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid var(--line,#bbb);border-radius:10px;font-size:14px;background:#fff;color:#16171B}.mm-ch.mm-q{font-size:13.5px;padding:4px 6px 4px 12px;display:inline-flex;align-items:center;gap:6px}.mm-ch.mm-q button{border:0;background:rgba(0,0,0,.12);color:inherit;border-radius:50%;width:20px;height:20px;line-height:20px;padding:0;font-size:11px;cursor:pointer}.mm-le{font-size:12px;margin-top:6px;opacity:.75}.mm-le.mm-ley{color:#1F7A52;opacity:1;font-weight:600}#mmLeerDlg{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}#mmLeerDlg .mm-dl{background:#fff;color:#16171B;border-radius:18px;border:2px solid #C9A227;max-width:560px;width:100%;padding:22px 24px;font-size:15px;line-height:1.5;box-shadow:0 18px 48px rgba(0,0,0,.45);max-height:90vh;overflow:auto}#mmLeerDlg h3{margin:0 0 8px;font-size:19px}#mmLeerDlg .mm-chs{margin:12px 0}#mmLeerDlg .mm-ch{font-size:14px;padding:4px 12px;border-color:#16171B}#mmLeerDlg button{border:0;background:#16171B;color:#fff;border-radius:999px;padding:10px 26px;font-size:15px;font-weight:600;cursor:pointer;margin-top:6px}#mmLeerDlg button[disabled]{opacity:.6}#mmLeerDlg .mm-er{color:#B3312A;font-size:13px;margin-top:8px}#monMM{margin:0 0 14px}#monMM .mm-c{background:var(--card,transparent)}";
  document.head.appendChild(st);
 })();
 
@@ -5762,6 +5762,8 @@ function sgMmRender() {
  if (!c) return;
  if (!MMA.plan && !MMA.cargando) mmCargarPlan();
  mmCargarEstado();
+ const busAntes = document.getElementById("mmBuscar"), txtAntes = busAntes && !MMA.limpiar ? busAntes.value : "", focoAntes = !!busAntes && document.activeElement === busAntes;
+ MMA.limpiar = false;
  const E = MMA.est, P = MMA.plan;
  let h = '<h3 class="mm-h">Monitores de turno ahora</h3>';
  if (!E) h += '<div class="state" style="padding:12px 0">Revisando las tareas de los monitores…</div>'; else if (!E.ok) h += '<div class="state" style="padding:12px 0">' + esc(E.error || "No se pudo revisar.") + "</div>"; else if (!E.items.length) h += '<div class="state" style="padding:12px 0">Según el horario, en este momento no hay ningún monitor de turno.</div>'; else h += '<div class="mm-cs">' + E.items.map((x => {
@@ -5796,8 +5798,9 @@ function sgMmRender() {
    MMA.ed.ps.forEach((p => {
     ya[nrm(p)] = 1;
    }));
-   const libres = P.perfiles.filter((p => !ya[nrm(p)]));
-   h += '<div class="mm-ed" id="mmEd"><b>' + esc(MMA.ed.n) + "</b> · semana del " + (s ? s.txt : MMA.ed.l) + '<div class="mm-nota">Escribe o elige un perfil y toca «Agregar». Cuando tengas todos los de este monitor, toca «Guardar».</div><div class="mm-bus"><input type="text" id="mmBuscar" list="mmLista" placeholder="Escribe el nombre del perfil…" autocomplete="off"><datalist id="mmLista">' + libres.map((p => '<option value="' + esc(p) + '">' + (deOtro[nrm(p)] ? "Lo tiene " + esc(deOtro[nrm(p)]) : "") + "</option>")).join("") + '</datalist><button type="button" class="btn" id="mmAgregar">Agregar</button></div><div class="mm-nota" style="margin-bottom:2px"><b>Perfiles de ' + esc(MMA.ed.n.split(" ")[0]) + " esta semana (" + MMA.ed.ps.length + '):</b></div><div class="mm-chs" id="mmElegidos" style="margin-top:4px">' + (MMA.ed.ps.length ? MMA.ed.ps.map(((p, i) => '<span class="mm-ch mm-q">' + esc(p) + (deOtro[nrm(p)] ? " <small>(también lo tiene " + esc(deOtro[nrm(p)]) + ")</small>" : "") + ' <button type="button" data-mmq="' + i + '" title="Quitar" aria-label="Quitar ' + esc(p) + '">✕</button></span>')).join("") : '<span style="opacity:.6;font-size:13.5px">Todavía no has agregado ninguno.</span>') + '</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="mmGuardar"' + (MMA.guardando ? " disabled" : "") + '>Guardar esta semana</button><button type="button" class="btn ghost" id="mmGuardarMes"' + (MMA.guardando ? " disabled" : "") + ">Guardar igual en todas las semanas de " + mmMesTxt(P.mes).split(" ")[0].toLowerCase() + '</button><button type="button" class="btn ghost" id="mmCancelar">Cancelar</button></div><div class="mm-nota" id="mmMsg">' + esc(MMA.msg || "") + "</div></div>";
+   MMA.ed.libres = P.perfiles.filter((p => !ya[nrm(p)]));
+   MMA.ed.deOtro = deOtro;
+   h += '<div class="mm-ed" id="mmEd"><b>' + esc(MMA.ed.n) + "</b> · semana del " + (s ? s.txt : MMA.ed.l) + '<div class="mm-nota">Escribe o elige un perfil y toca «Agregar». Cuando tengas todos los de este monitor, toca «Guardar».</div><div class="mm-bus"><div class="mm-bw"><input type="text" id="mmBuscar" placeholder="Escribe el nombre del perfil o toca aquí para ver la lista…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="mmDD"><div class="mm-dd" id="mmDD" role="listbox" hidden></div></div><button type="button" class="btn" id="mmAgregar">Agregar</button></div><div class="mm-nota" style="margin-bottom:2px"><b>Perfiles de ' + esc(MMA.ed.n.split(" ")[0]) + " esta semana (" + MMA.ed.ps.length + '):</b></div><div class="mm-chs" id="mmElegidos" style="margin-top:4px">' + (MMA.ed.ps.length ? MMA.ed.ps.map(((p, i) => '<span class="mm-ch mm-q">' + esc(p) + (deOtro[nrm(p)] ? " <small>(también lo tiene " + esc(deOtro[nrm(p)]) + ")</small>" : "") + ' <button type="button" data-mmq="' + i + '" title="Quitar" aria-label="Quitar ' + esc(p) + '">✕</button></span>')).join("") : '<span style="opacity:.6;font-size:13.5px">Todavía no has agregado ninguno.</span>') + '</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="mmGuardar"' + (MMA.guardando ? " disabled" : "") + '>Guardar esta semana</button><button type="button" class="btn ghost" id="mmGuardarMes"' + (MMA.guardando ? " disabled" : "") + ">Guardar igual en todas las semanas de " + mmMesTxt(P.mes).split(" ")[0].toLowerCase() + '</button><button type="button" class="btn ghost" id="mmCancelar">Cancelar</button></div><div class="mm-nota" id="mmMsg">' + esc(MMA.msg || "") + "</div></div>";
   } else if (MMA.msg) h += '<div class="mm-nota">' + esc(MMA.msg) + "</div>";
  }
  c.innerHTML = h;
@@ -5857,31 +5860,75 @@ function sgMmRender() {
    sgMmRender();
   }));
  };
- const bus = document.getElementById("mmBuscar"), ag = document.getElementById("mmAgregar");
- if (bus && ag) {
-  const agregar = () => {
-   const t = nrm(bus.value);
-   if (!t) return;
-   const P2 = MMA.plan, lista = P2.perfiles, exacto = lista.find((p => nrm(p) === t)), parec = lista.filter((p => nrm(p).indexOf(t) >= 0 && !MMA.ed.ps.some((q => nrm(q) === nrm(p)))));
-   const p = exacto || (parec.length === 1 ? parec[0] : "");
-   if (!p) MMA.msg = parec.length > 1 ? "Hay varios perfiles con «" + bus.value.trim() + "»: " + parec.slice(0, 6).join(", ") + ". Escribe el nombre completo o elígelo de la lista." : "«" + bus.value.trim() + "» no está en la lista de perfiles activos."; else if (MMA.ed.ps.some((q => nrm(q) === nrm(p)))) MMA.msg = p + " ya está agregado."; else {
-    MMA.ed.ps.push(p);
-    MMA.msg = "";
-   }
+ const bus = document.getElementById("mmBuscar"), ag = document.getElementById("mmAgregar"), dd = document.getElementById("mmDD");
+ if (bus && ag && dd) {
+  let sel = -1, vis = [];
+  const poner = p => {
+   MMA.ed.ps.push(p);
+   MMA.msg = "";
+   MMA.limpiar = true;
    sgMmRender();
    const b2 = document.getElementById("mmBuscar");
-   if (b2) {
-    if (!p) b2.value = bus.value;
-    b2.focus();
+   if (b2) b2.focus();
+  };
+  const pintar = () => {
+   const t = nrm(bus.value);
+   vis = (MMA.ed.libres || []).filter((p => !t || nrm(p).indexOf(t) >= 0));
+   if (sel >= vis.length) sel = vis.length - 1;
+   dd.innerHTML = vis.length ? vis.map(((p, i) => '<div class="mm-op' + (i === sel ? " mm-sel" : "") + '" role="option" data-i="' + i + '"><span>' + esc(p) + "</span>" + (MMA.ed.deOtro[nrm(p)] ? "<small>Lo tiene " + esc(MMA.ed.deOtro[nrm(p)]) + "</small>" : "") + "</div>")).join("") : '<div class="mm-no">' + (t ? "Ningún perfil activo coincide con «" + esc(bus.value.trim()) + "»." : "Ya agregaste todos los perfiles.") + "</div>";
+   dd.hidden = false;
+   bus.setAttribute("aria-expanded", "true");
+   const s2 = dd.querySelector(".mm-sel");
+   if (s2 && s2.scrollIntoView) s2.scrollIntoView({
+    block: "nearest"
+   });
+  };
+  const cerrar = () => {
+   dd.hidden = true;
+   sel = -1;
+   bus.setAttribute("aria-expanded", "false");
+  };
+  const agregar = () => {
+   const t = nrm(bus.value);
+   if (sel >= 0 && vis[sel]) return poner(vis[sel]);
+   if (!t) {
+    pintar();
+    bus.focus();
+    return;
    }
+   const exacto = (MMA.ed.libres || []).find((p => nrm(p) === t)), parec = (MMA.ed.libres || []).filter((p => nrm(p).indexOf(t) >= 0));
+   const p = exacto || (parec.length === 1 ? parec[0] : "");
+   if (p) return poner(p);
+   MMA.msg = MMA.ed.ps.some((q => nrm(q) === t)) ? bus.value.trim().toUpperCase() + " ya está agregado." : parec.length > 1 ? "Hay " + parec.length + " perfiles con «" + bus.value.trim() + "»: elige uno de la lista." : "«" + bus.value.trim() + "» no está en la lista de perfiles activos.";
+   const m = document.getElementById("mmMsg");
+   if (m) m.textContent = MMA.msg;
+   pintar();
   };
   ag.onclick = agregar;
+  bus.oninput = () => {
+   sel = -1;
+   pintar();
+  };
+  bus.onclick = pintar;      // la lista se abre al tocar la casilla o al escribir (no sola al volver el foco, para no tapar los ya agregados)
+  bus.onblur = () => setTimeout(cerrar, 180);
   bus.onkeydown = e => {
-   if (e.key === "Enter") {
+   if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    if (dd.hidden) pintar();
+    if (vis.length) sel = (sel + (e.key === "ArrowDown" ? 1 : -1) + vis.length) % vis.length;
+    pintar();
+   } else if (e.key === "Enter") {
     e.preventDefault();
     agregar();
-   }
+   } else if (e.key === "Escape") cerrar();
   };
+  dd.onmousedown = e => {
+   e.preventDefault();
+   const o = e.target.closest ? e.target.closest("[data-i]") : null;
+   if (o && vis[Number(o.dataset.i)]) poner(vis[Number(o.dataset.i)]);
+  };
+  if (txtAntes) bus.value = txtAntes;
+  if (focoAntes) bus.focus();
  }
  c.querySelectorAll("[data-mmq]").forEach((b => b.onclick = () => {
   MMA.ed.ps.splice(Number(b.dataset.mmq), 1);
@@ -19595,4 +19642,4 @@ const AV = {
 })();</script>
 </body>
 </html>
-<!-- var HUELLA = '488c4c401672' -->
+<!-- var HUELLA = 'cab0f6e01f2b' -->
