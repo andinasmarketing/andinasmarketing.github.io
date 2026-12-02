@@ -24,7 +24,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycby3GwgzMEi7DcXUkfCtX9J
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "7f60183d3547";
+ var HUELLA = "64330a90ed56";
  function revisarVersion() {
   if (document.getElementById("avisoVersion")) return;
   fetch(location.pathname + "?huella=" + Date.now(), {
@@ -6009,7 +6009,8 @@ let mmAvisoVer = () => {};
 // Si se pasa la hora y el monitor no marcó el break, el sistema devuelve turno.bloq = "falta": aviso en la mitad de la pantalla y
 // no puede usar la página. Supervisión le marca la salida a break (queda "sup": sigue bloqueada) y luego el regreso (se desbloquea).
 function monBreakBloqueo() {
- const t = typeof MON !== "undefined" && MON.turno && !(typeof monEsSup === "function" && monEsSup()) ? MON.turno : null, b = t && t.bloq ? t.bloq : "";
+ // También se bloquea mientras el monitor está en su break (o en su descanso largo): ahí sí tiene el botón para marcar que volvió.
+ const t = typeof MON !== "undefined" && MON.turno && !(typeof monEsSup === "function" && monEsSup()) ? MON.turno : null, b = t ? t.bloq || (t.enBreak ? "break" : t.enLargo ? "largo" : "") : "";
  let dl = document.getElementById("brkBloq");
  if (!b) {
   if (dl) dl.remove();
@@ -6024,8 +6025,32 @@ function monBreakBloqueo() {
   dl.tabIndex = -1;
   document.body.appendChild(dl);
  }
+ if (b === "break" || b === "largo") {
+  const x = ((b === "break" ? t.breaks : t.largos) || []).filter((y => y.abierto)).pop() || {}, tope = b === "break" ? t.breakMin || 20 : t.largoMin || 60, pasado = (x.min || 0) > tope;
+  const f2 = b + "|" + x.ini + "|" + (x.min || 0) + "|" + (MON.brkErr || "") + "|" + (MON.brkOcupado ? 1 : 0);
+  if (dl.dataset.f !== f2) {
+   dl.dataset.f = f2;
+   dl.innerHTML = '<div class="brk-c' + (pasado ? "" : " brk-ok") + '"><div class="brk-i">☕</div><h3>' + (b === "break" ? "Estás en tu break" : "Estás en tu descanso largo") + "</h3><p>Saliste a las <b>" + esc(x.ini || "") + "</b> · llevas <b>" + (x.min || 0) + " min</b> de " + tope + "." + (pasado ? " <b>Ya te pasaste del tiempo.</b>" : "") + '</p><p>Mientras estás en ' + (b === "break" ? "break" : "descanso") + ' no puedes usar la página. Cuando vuelvas, toca el botón.</p><button type="button" id="brkVolvi"' + (MON.brkOcupado ? " disabled" : "") + ">" + (MON.brkOcupado ? "Guardando…" : "Ya volví") + '</button><div class="brk-e">' + esc(MON.brkErr || "") + '</div><p class="brk-n" id="brkHora"></p></div>';
+   const bv = document.getElementById("brkVolvi");
+   if (bv) bv.onclick = () => {
+    MON.brkOcupado = true;
+    MON.brkErr = "";
+    monBreakBloqueo();
+    mmRun("pausaMonitor", [ MON.clave, MON.nombre, b === "break" ? "Break fin" : "Descanso largo fin" ], (r => {
+     MON.brkOcupado = false;
+     if (r && r.turno) MON.turno = r.turno;
+     MON.brkErr = r && r.ok ? "" : r && r.error || "No se pudo guardar; intenta de nuevo.";
+     MON.turnoT = Date.now();
+     try {
+      monTurnoPintar();
+     } catch (e) {}
+     monBreakBloqueo();
+    }));
+   };
+  }
+ }
  const f = b + "|" + t.bloqDesde + "|" + t.breakHora;
- if (dl.dataset.f !== f) {
+ if (b !== "break" && b !== "largo" && dl.dataset.f !== f) {
   dl.dataset.f = f;
   dl.innerHTML = '<div class="brk-c"><div class="brk-i">☕</div>' + (b === "falta" ? "<h3>Break obligatorio sin marcar</h3><p>Tu break era a las <b>" + esc(t.breakHora) + "</b> y tenías hasta las <b>" + esc(t.breakObliga || t.bloqDesde) + "</b> para marcarlo. En el turno de la noche el break es obligatorio.</p><p><b>La página queda bloqueada.</b> Avísale a tu supervisor: solo supervisión puede marcar tu salida a break y tu regreso. Cuando marque tu regreso, la página se desbloquea sola.</p>" : "<h3>Estás en tu break</h3><p>Supervisión marcó tu salida a break a las <b>" + esc(t.bloqDesde) + "</b> (son " + (t.breakMin || 20) + " minutos).</p><p><b>La página sigue bloqueada.</b> Cuando vuelvas, avísale a tu supervisor para que marque tu regreso; en ese momento se desbloquea sola.</p>") + '<p class="brk-n" id="brkHora"></p></div>';
  }
@@ -6045,16 +6070,33 @@ function monBreakBloqueo() {
 
 (function() {
  const st = document.createElement("style");
- st.textContent = "#brkBloq{position:fixed;inset:0;z-index:2147483000;background:rgba(10,10,12,.88);display:flex;align-items:center;justify-content:center;padding:18px;outline:0}#brkBloq .brk-c{background:#fff;color:#16171B;border:3px solid #B3312A;border-radius:22px;max-width:560px;width:100%;padding:28px 30px;text-align:center;font-size:16px;line-height:1.55;box-shadow:0 24px 64px rgba(0,0,0,.6)}#brkBloq .brk-i{font-size:44px;line-height:1}#brkBloq h3{margin:8px 0 10px;font-size:24px;color:#B3312A}#brkBloq p{margin:8px 0}#brkBloq .brk-n{font-size:12.5px;opacity:.7;margin-top:14px}html.brk-bloq,html.brk-bloq body{overflow:hidden!important}#avisoBrkSup{position:fixed;left:50%;transform:translateX(-50%);top:12px;z-index:70;width:min(720px,calc(100% - 32px));background:#fff;color:#16171B;border:3px solid #B3312A;border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.4);padding:12px 16px;font-size:14px;line-height:1.45}#avisoBrkSup[hidden]{display:none}#avisoBrkSup .brk-f{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:8px}#avisoBrkSup button{border:0;background:#B3312A;color:#fff;border-radius:999px;padding:7px 16px;font-size:13.5px;font-weight:600;cursor:pointer}#avisoBrkSup button[disabled]{opacity:.6}#avisoBrkSup .brk-e{color:#B3312A;font-size:13px;margin-top:6px}";
+ st.textContent = "#brkBloq{position:fixed;inset:0;z-index:2147483000;background:rgba(10,10,12,.88);display:flex;align-items:center;justify-content:center;padding:18px;outline:0}#brkBloq .brk-c{background:#fff;color:#16171B;border:3px solid #B3312A;border-radius:22px;max-width:560px;width:100%;padding:28px 30px;text-align:center;font-size:16px;line-height:1.55;box-shadow:0 24px 64px rgba(0,0,0,.6)}#brkBloq .brk-i{font-size:44px;line-height:1}#brkBloq h3{margin:8px 0 10px;font-size:24px;color:#B3312A}#brkBloq p{margin:8px 0}#brkBloq .brk-n{font-size:12.5px;opacity:.7;margin-top:14px}#brkBloq .brk-c.brk-ok{border-color:#C9A227}#brkBloq .brk-c.brk-ok h3{color:#16171B}#brkBloq button{border:0;background:#16171B;color:#fff;border-radius:999px;padding:12px 34px;font-size:16px;font-weight:700;cursor:pointer;margin-top:10px}#brkBloq button[disabled]{opacity:.6}#brkBloq .brk-e{color:#B3312A;font-size:13.5px;min-height:18px;margin-top:8px}html.brk-bloq,html.brk-bloq body{overflow:hidden!important}#avisoBrkSup{position:fixed;left:50%;transform:translateX(-50%);top:12px;z-index:70;width:min(720px,calc(100% - 32px));background:#fff;color:#16171B;border:3px solid #B3312A;border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.4);padding:12px 16px;font-size:14px;line-height:1.45}#avisoBrkSup[hidden]{display:none}#avisoBrkSup .brk-f{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:8px}#avisoBrkSup button{border:0;background:#B3312A;color:#fff;border-radius:999px;padding:7px 16px;font-size:13.5px;font-weight:600;cursor:pointer}#avisoBrkSup button[disabled]{opacity:.6}#avisoBrkSup .brk-e{color:#B3312A;font-size:13px;margin-top:6px}";
  document.head.appendChild(st);
  // mientras está bloqueado no se puede usar el teclado en la página (salvo recargar)
  const tapar = e => {
-  if (!document.getElementById("brkBloq")) return;
+  const bq = document.getElementById("brkBloq");
+  if (!bq) return;
+  if (e.target && bq.contains(e.target) && e.target.tagName === "BUTTON") return;
   if (e.key === "F5" || (e.ctrlKey || e.metaKey) && /^[rR]$/.test(e.key || "")) return;
   e.stopPropagation();
   e.preventDefault();
  };
  [ "keydown", "keypress", "keyup" ].forEach((ev => window.addEventListener(ev, tapar, true)));
+ setTimeout((() => {
+  try {
+   if (typeof monTurnoPintar === "function" && !monTurnoPintar.__brk) {
+    const orig = monTurnoPintar;
+    monTurnoPintar = function() {
+     const r = orig.apply(this, arguments);
+     try {
+      monBreakBloqueo();
+     } catch (e) {}
+     return r;
+    };
+    monTurnoPintar.__brk = 1;
+   }
+  } catch (e) {}
+ }), 0);
  // El monitor: revisar su turno en cualquier vista (cada minuto; cada 20 s si está bloqueado)
  setInterval((() => {
   try {
@@ -19873,4 +19915,4 @@ const AV = {
 })();</script>
 </body>
 </html>
-<!-- var HUELLA = '7f60183d3547' -->
+<!-- var HUELLA = '64330a90ed56' -->
