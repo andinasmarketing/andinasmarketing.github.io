@@ -24,9 +24,11 @@ window.API_URL = "https://script.google.com/macros/s/AKfycby3GwgzMEi7DcXUkfCtX9J
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "2e3969484417";
+ var HUELLA = "09c6a8dddc27";
+ var versionLuego = 0;
  function revisarVersion() {
-  if (document.getElementById("avisoVersion")) return;
+  // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
+  if (document.getElementById("avisoVersion") || Date.now() < versionLuego) return;
   fetch(location.pathname + "?huella=" + Date.now(), {
    cache: "no-store"
   }).then((function(r) {
@@ -42,11 +44,18 @@ window.API_URL = "https://script.google.com/macros/s/AKfycby3GwgzMEi7DcXUkfCtX9J
    a.style.cssText = "position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,8,10,.55);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)";
    a.innerHTML = '<div style="background:#0B0B0D;color:#F6F1E4;border:1.5px solid #C9A227;border-radius:20px;padding:28px 26px 24px;max-width:420px;width:100%;text-align:center;font:500 15px/1.45 Archivo,sans-serif;box-shadow:0 24px 70px rgba(0,0,0,.55)">' + '<div style="width:56px;height:56px;margin:0 auto 14px;border-radius:50%;background:rgba(201,162,39,.16);display:flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#E7C35A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg></div>' + '<div id="avisoVersionT" style="font:800 20px/1.25 Archivo,sans-serif;color:#E7C35A;margin-bottom:8px">Hay una versión nueva de la página</div>' + '<div style="color:#CFC8B6;margin-bottom:20px">Actualiza para ver los últimos cambios y evitar errores al registrar. Si estás escribiendo algo, guárdalo primero.</div>' + '<button type="button" data-av="ya" style="display:block;width:100%;background:#C9A227;color:#0B0B0D;border:0;border-radius:999px;padding:13px 18px;font:800 15px Archivo,sans-serif;cursor:pointer">Actualizar ahora</button>' + '<button type="button" data-av="luego" style="margin-top:10px;background:transparent;color:#9C9583;border:0;padding:6px 10px;font:600 13px Archivo,sans-serif;cursor:pointer;text-decoration:underline">En un momento</button></div>';
    a.querySelector('[data-av="ya"]').onclick = function() {
+    // al recargar se vuelve a la misma sección en la que estaba (no al inicio)
+    try {
+     var v = typeof VISTA_ACTUAL !== "undefined" ? VISTA_ACTUAL : "";
+     if (v === "nov") v = typeof EN_AMON !== "undefined" && EN_AMON ? "asismon" : typeof EN_ASIS !== "undefined" && EN_ASIS ? "asis" : "nov";
+     if (v && v !== "inicio") sessionStorage.setItem("retr_ir", v);
+    } catch (e) {}
     location.reload();
    };
    a.querySelector('[data-av="luego"]').onclick = function() {
     if (a.parentNode) a.parentNode.removeChild(a);
-    setTimeout(revisarVersion, 3 * 60 * 1e3);
+    versionLuego = Date.now() + 30 * 60 * 1e3;
+    setTimeout(revisarVersion, 30 * 60 * 1e3 + 5e3);
    };
    document.body.appendChild(a);
    try {
@@ -16709,10 +16718,10 @@ try {
  const ir = sessionStorage.getItem("retr_ir");
  if (ir) {
   sessionStorage.removeItem("retr_ir");
-  if (clave && [ "ptsgen", "nov", "asis", "asismon", "tar", "hor", "segmon", "supinicio" ].indexOf(ir) >= 0) {
+  if (clave && [ "ptsgen", "nov", "asis", "asismon", "tar", "hor", "segmon", "supinicio", "dash", "aud" ].indexOf(ir) >= 0) {
    ROL = "sup";
    verVista(ir === "tar" && PROY.id !== "luxee" ? "nov" : ir);
-  }
+  } else if (ir === "mon") verVista("mon");
  }
 } catch (e) {}
 
@@ -20039,4 +20048,4 @@ const AV = {
 })();</script>
 </body>
 </html>
-<!-- var HUELLA = '2e3969484417' -->
+<!-- var HUELLA = '09c6a8dddc27' -->
