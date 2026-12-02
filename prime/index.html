@@ -40,7 +40,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycbwPNWI_lbA2wCkYpPwyY8a
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "465f79c61f47";
+ var HUELLA = "8828122965e5";
  function revisarVersion() {
   if (document.getElementById("avisoVersion")) return;
   fetch(location.pathname + "?huella=" + Date.now(), {
@@ -364,6 +364,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycbwPNWI_lbA2wCkYpPwyY8a
 <div id="monHall"></div>
 <div id="monSalidas" hidden></div>
 <div id="monAusencias" hidden></div>
+<div id="monMM" hidden></div>
 <div id="monCuerpo"></div>
 </div>
 <div id="vistaAud" class="pt" hidden>
@@ -1291,7 +1292,7 @@ function render() {
 }
 
 function plantilla() {
- return `\n  <section class="hero">\n    <div class="total">\n      <div class="total-num" id="hTotal">0</div>\n      <div class="total-cap" id="hCap"></div>\n      <div id="hDelta"></div>\n      <div id="hVivo"></div>\n    </div>\n    <div>\n      <div class="ribbon" id="ribbon"></div>\n      <div class="clock"><span>6:15</span><span>14:15</span><span><span>22:15</span><span>6:15</span></span></div>\n    </div>\n  </section>\n  <section class="stats" id="stats"></section>\n\n  <div class="grid">\n    <section class="panel">\n      <div class="panel-head">\n        <div><h2>Tendencia por día</h2><div class="sub" id="subTend"></div></div>\n        <div class="seg-ctrl" data-ui="tendencia">\n          <button type="button" data-v="jornada">Por jornada</button><button type="button" data-v="total">Total</button>\n        </div>\n      </div>\n      <div class="gana-res" id="tendRes"></div>\n      <div class="chart-box tall"><canvas id="cTend"></canvas></div>\n    </section>\n\n    <section class="panel">\n      <h2>Ranking por turno</h2>\n      <div class="sub" id="subGana"></div>\n      <div class="tu" id="ganaRes"></div>\n      <div class="chart-box"><canvas id="cGana"></canvas></div>\n      <h3 class="gana-t">Día por día</h3>\n      <div class="gana" id="gana"></div>\n    </section>\n\n    <section class="panel half">\n      <h2>Acumulado del mes, mes contra mes</h2>\n      <div class="sub">Cómo va sumando cada mes día a día. Sirve para saber si vamos por encima o por debajo del ritmo anterior.</div>\n      <div class="chart-box"><canvas id="cAcum"></canvas></div>\n    </section>\n\n    <section class="panel half">\n      <div class="panel-head">\n        <div><h2>Mes a mes</h2><div class="sub" id="subMes"></div></div>\n        <div class="seg-ctrl" data-ui="mensual">\n          <button type="button" data-v="prom">Promedio diario</button><button type="button" data-v="acum">Total del mes</button>\n        </div>\n      </div>\n      <div class="chart-box"><canvas id="cMes"></canvas></div>\n    </section>\n\n    <section class="panel">\n      <div class="panel-head">\n        <div><h2>Semana a semana</h2><div class="sub" id="subSemanal"></div></div>\n        <div class="seg-ctrl" data-ui="semanal">\n          <button type="button" data-v="tot">Total de la semana</button><button type="button" data-v="prom">Promedio diario</button>\n        </div>\n      </div>\n      <div class="chart-box"><canvas id="cSemanal"></canvas></div>\n    </section>\n\n    <section class="panel wide">\n      <div class="panel-head">\n        <div><h2>Ranking</h2><div class="sub" id="subRank"></div></div>\n        <div class="seg-ctrl" data-ui="rank">\n          <button type="button" data-v="perfiles">Perfiles</button><button type="button" data-v="operadores">Operadores</button><button type="button" data-v="grupos">Grupos</button>\n        </div>\n      </div>\n      <div class="rank-tools">\n        <input type="search" id="rankQ" placeholder="Buscar por nombre" aria-label="Buscar en el ranking">\n        <button class="btn ghost" type="button" id="btnCsv">Descargar CSV</button>\n      </div>\n      <div class="table-scroll"><table id="tRank"></table></div>\n      <button class="btn ghost more" type="button" id="btnMore"></button>\n    </section>\n\n    <section class="panel side">\n      <h2>Top 5 perfiles por jornada</h2>\n      <div class="sub" id="subPodio"></div>\n      <div class="podium" id="podio"></div>\n    </section>\n\n    <section class="panel" id="panelBono">\n      <div class="panel-head">\n        <div><h2>Bono por jornada: operador que más retrae</h2><div class="sub" id="subBono"></div></div>\n        <button class="btn ghost" type="button" id="btnBonoCsv">Descargar CSV</button>\n      </div>\n      <div class="bono" id="bono"></div>\n    </section>\n\n    <section class="panel" id="panelHist">\n      <h2>Histórico de ganadores del bono</h2>\n      <div class="sub">Empieza en octubre de 2026. Se guarda solo cuando termina cada mes: queda "provisional" los primeros 5 días del mes siguiente, por si los monitores terminan de digitar, y después pasa a definitivo.</div>\n      <div class="table-scroll"><table id="tHist"></table></div>\n    </section>\n\n    <section class="panel" id="panelPerfil">\n      <div class="panel-head">\n        <div><h2>ID de perfil anotado como cliente</h2><div class="sub" id="subPerfil"></div></div>\n        <div class="ids-top">\n          <div class="seg-ctrl" data-ui="perfilVer"><button type="button" data-v="todos">Todo el histórico</button><button type="button" data-v="pend">Solo sin corregir</button></div>\n          <button class="btn ghost" type="button" id="btnPerfilCsv">Descargar CSV</button>\n        </div>\n      </div>\n      <div class="gana-res" id="perfilRes"></div>\n      <div class="table-scroll"><table id="tPerfil"></table></div>\n      <button class="btn ghost more" type="button" id="btnPerfilMore"></button>\n      <details class="codigos"><summary>Ver el ID de cada perfil</summary><div class="chips" id="perfilCodigos"></div></details>\n    </section>\n\n    <section class="panel" id="panelIds">\n      <div class="panel-head">\n        <div><h2>IDs de clientes</h2><div class="sub" id="subIds"></div></div>\n        <div class="ids-top">\n          <input type="search" id="idQ" placeholder="Buscar un ID en todos los meses" inputmode="numeric" aria-label="Buscar un ID de cliente">\n          <button class="btn" type="button" id="btnIdQ">Buscar</button>\n        </div>\n      </div>\n      <div class="ids-tools" id="idsTools">\n        <select id="idPerfil" aria-label="Filtrar IDs por perfil"></select>\n        <button class="btn ghost" type="button" id="btnIdCsv">Descargar CSV</button>\n      </div>\n      <div class="cuadre" id="idCuadre"></div>\n      <div class="difs" id="idDifs" hidden></div>\n      <div class="table-scroll"><table id="tIds"></table></div>\n      <button class="btn ghost more" type="button" id="btnIdMore"></button>\n      <div class="rep" id="idRep"></div>\n    </section>\n\n    <section class="panel">\n      <h2>Mapa de calor por grupo y día</h2>\n      <div class="sub" id="subCalor"></div>\n      <div class="table-scroll"><table class="heat" id="tCalor"></table></div>\n    </section>\n\n    <section class="panel half">\n      <h2>Promedio por día de la semana</h2>\n      <div class="sub" id="subSem"></div>\n      <div class="chart-box"><canvas id="cSem"></canvas></div>\n    </section>\n\n    <div class="sec-mon sg-top" id="segMonTop"><div><h2 class="vt">Seguimiento a monitores</h2><div class="sub">Todo lo de los monitores en un solo lugar. Toca la tarjeta de un monitor (o elígelo aquí) para ver solo lo suyo.</div><div class="sub" id="sgEst" style="color:var(--oro-tinta,#7A5D00);font-weight:600"></div></div>\n      <div class="sg-sel"><label>Monitor<select id="sgMon"><option value="">Todos</option></select></label><label>Periodo<select id="sgPer"><option value="hoy">Hoy</option><option value="ayer">Ayer</option><option value="semana">Esta semana</option><option value="7">Últimos 7 días</option><option value="mes">Este mes</option><option value="mesant">Mes pasado</option><option value="dia">Un día…</option><option value="rango">Entre fechas…</option><option value="todo">Todo</option></select></label><label hidden><span>Desde</span><input type="date" id="sgD1"></label><label hidden><span>Hasta</span><input type="date" id="sgD2"></label></div></div>\n    <div class="sec-mon" id="segMonK"></div>\n    <div class="sec-mon sg-tabs" id="sgTabs" role="tablist" aria-label="Seguimiento a monitores"></div>\n    <section class="panel sec-mon sg-p" data-sg="nov">\n      <h2>Novedades que registraron los monitores</h2><div class="sub">Todo lo que cada monitor anotó en auditoría, del más reciente al más viejo: faltas de operadores, multimedia, control de tareas, coberturas y cambios de perfil. Usa el periodo y el monitor de arriba; toca un tipo para ver solo ese.</div>\n      <div id="segNov"><div class="state" style="padding:18px 0">Cargando…</div></div>\n    </section>\n    <section class="panel sec-mon sg-p" data-sg="prod">\n      <h2>Productividad y tiempos de los monitores</h2><div class="sub">Por cada turno: lo que dejó registrado cada monitor y a qué hora (IDs verificados, clientes digitados, tareas, multimedia, faltas, revisión por puntos), su break y los ratos sin ningún registro. Usa el periodo y el monitor de arriba.</div>\n      <div id="segProd"><div class="state" style="padding:18px 0">Cargando…</div></div>\n    </section>\n    <section class="panel sec-mon sg-p" data-sg="cuadra">\n      <h2>No cuadran con lo digitado</h2><div class="sub">El número que el monitor puso en «Clientes Nuevos – Monitores» no coincide con los IDs que cuentan, o el turno ya cerró y no lo ha digitado. Cada fila dice por qué. «Monitor»: quien digitó esa celda (o el de ese turno, si falta digitar). Se quitan solos cuando se corrige. Aquí salen todos los pendientes, sin importar el periodo.</div>\n      <div id="segMonPend"><div class="state" style="padding:18px 0">Cargando…</div></div>\n      <div id="segSinTr"></div>\n    </section>\n    <section class="panel sec-mon sg-p" data-sg="porver">\n      <h2>Por verificar</h2><div class="sub">Anotados por el operador y todavía sin revisar por un monitor. «Le tocaba a»: el monitor que estaba de turno cuando el operador lo anotó, según su horario (pestañas «Personal» del archivo de horarios). Lo anotado en los últimos 10 minutos de un turno le toca al monitor que entra.</div>\n      <div id="segPorVer"><div class="state" style="padding:18px 0">Cargando…</div></div>\n    </section>\n    <section class="panel sec-mon sg-p" data-sg="rech">\n      <h2>Rechazados sin corregir</h2><div class="sub">El monitor dijo «No está retraído»: no cuentan y siguen en la tabla del operador (debe corregirlos o borrarlos). Si revisaste en la plataforma y el monitor se equivocó, toca «Sí está retraído»: vuelve a contar para el operador y queda a tu nombre.</div>\n      <div id="segRech"><div class="state" style="padding:18px 0">Cargando…</div></div>\n    </section>\n    <section class="panel sec-mon sg-p" data-sg="sinver">\n      <h2>Digitados sin verificar</h2><div class="sub">El monitor pasó el número a su archivo sin revisar estos IDs en la plataforma.</div>\n      <div id="segSinVer"><div class="state" style="padding:18px 0">Cargando…</div></div>\n    </section>\n    <section class="panel sec-mon sg-p" data-sg="verif">\n      <h2>Verificados</h2><div class="sub">Quién verificó cada ID y cuándo, en el periodo elegido. Si un monitor se equivocó, corrígelo aquí (queda a tu nombre).</div>\n      <div id="segMonVer"><div class="state" style="padding:18px 0">Cargando…</div></div>\n    </section>\n    <section class="panel sec-mon sg-p" data-sg="hall">\n      <h2>Hallazgos de monitores</h2><div class="sub">Lo que encuentras en el turno de un monitor, con fotos de evidencia. El monitor lo ve en su panel y responde «Entendido» o «No estoy de acuerdo». Se cuentan las reincidencias (mismo monitor, mismo tipo).</div>\n      <div id="segHall"><div class="state" style="padding:18px 0">Cargando…</div></div>\n    </section>\n    <section class="panel sec-mon sg-p" data-sg="err">\n      <h2>Errores corregidos</h2><div class="sub">Verificaciones que supervisión corrigió: el monitor dijo «No está retraído» y sí lo estaba, o al revés. Queda el registro de cada caso, por monitor.</div>\n      <div id="segErr"><div class="state" style="padding:18px 0">Cargando…</div></div>\n    </section>\n    <section class="panel sec-mon sg-p" data-sg="sol">\n      <h2>Solicitudes de corrección</h2><div class="sub">Los monitores no pueden cambiar lo que ya verificaron: cuando avisan que se equivocaron, revisa y toca «Corregir» (queda a tu nombre) o «Descartar».</div>\n      <div id="segSol"></div>\n    </section>\n    <section class="panel sec-mon sg-p" data-sg="cncru">\n      <h2>Cliente nuevo: lo que marcó el monitor contra lo que anotó el operador</h2><div class="sub">En el control de tareas el monitor marca si el perfil tuvo cliente nuevo. Aquí se cruza con los IDs que el operador anotó en ese perfil y esa jornada. Solo salen los que no coinciden.</div>\n      <div id="segCn"><div class="state" style="padding:18px 0">Cargando…</div></div>\n    </section>\n    <section class="panel sec-mon sg-p" data-sg="ntt">\n      <h2>Novedades de turno</h2><div class="sub">Las situaciones que cada monitor registró con un operador durante su turno (con pantallazo) y lo que respondió el operador. Se filtra con el monitor y el periodo de arriba.</div>\n      <div id="segNtt"><div class="state" style="padding:18px 0">Cargando…</div></div>\n    </section>\n    <section class="panel sec-mon sg-p" data-sg="dej">\n      <h2>IDs dejados al siguiente turno</h2><div class="sub">Turnos en los que el monitor terminó y dejó IDs sin verificar, que le tocó verificar al compañero que entró. Desde aquí puedes ponerle el hallazgo.</div>\n      <div id="segDej"><div class="state" style="padding:18px 0">Cargando…</div></div>\n    </section>\n    <section class="panel sec-mon sg-p" data-sg="hoja">\n      <div class="panel-head">\n        <div><h2>Hoja del mes: lo que digitan los monitores</h2><div class="sub" id="subHistMon"></div></div>\n        <div class="rank-tools"><input type="search" id="histMonQ" placeholder="Buscar grupo, operador, perfil o monitor" aria-label="Buscar en los registros de los monitores"></div>\n      </div>\n      <div id="histMon"></div>\n    </section>\n\n    <section class="panel">\n      <div class="panel-head">\n        <div><h2>Perfiles sin retraer en el turno</h2><div class="sub" id="subSinRet"></div></div>\n        <div class="seg-ctrl" data-ui="sinRet"><button type="button" data-v="aten">Para atender</button><button type="button" data-v="todos">Todos los operadores</button></div>\n      </div>\n      <div id="sinRet"></div>\n    </section>\n\n    <section class="panel">\n      <div class="panel-head">\n        <div><h2>Histórico de perfiles sin retraer</h2><div class="sub" id="subHistSinRet"></div></div>\n        <div class="rank-tools"><div class="seg-ctrl" data-ui="srHist"><button type="button" data-v="todos">Todo</button><button type="button" data-v="cero">Perfiles en cero</button><button type="button" data-v="noop">No operó</button></div>\n          <input type="search" id="histSinRetQ" placeholder="Buscar grupo, operador o perfil" aria-label="Buscar en el histórico de perfiles sin retraer">\n          <button class="btn ghost" type="button" id="histSinRetCsv">Descargar CSV</button></div>\n      </div>\n      <div id="histSinRet"></div>\n    </section>\n\n    <section class="panel">\n      <h2>Para revisar</h2>\n      <div class="sub" id="subAl"></div>\n      <div class="alerts" id="alertas"></div>\n    </section>\n\n    <section class="panel">\n      <h2>Contingencias por día</h2>\n      <div class="sub" id="subCont"></div>\n      <div id="contDias"></div>\n    </section>\n  </div>`;
+ return `\n  <section class="hero">\n    <div class="total">\n      <div class="total-num" id="hTotal">0</div>\n      <div class="total-cap" id="hCap"></div>\n      <div id="hDelta"></div>\n      <div id="hVivo"></div>\n    </div>\n    <div>\n      <div class="ribbon" id="ribbon"></div>\n      <div class="clock"><span>6:15</span><span>14:15</span><span><span>22:15</span><span>6:15</span></span></div>\n    </div>\n  </section>\n  <section class="stats" id="stats"></section>\n\n  <div class="grid">\n    <section class="panel">\n      <div class="panel-head">\n        <div><h2>Tendencia por día</h2><div class="sub" id="subTend"></div></div>\n        <div class="seg-ctrl" data-ui="tendencia">\n          <button type="button" data-v="jornada">Por jornada</button><button type="button" data-v="total">Total</button>\n        </div>\n      </div>\n      <div class="gana-res" id="tendRes"></div>\n      <div class="chart-box tall"><canvas id="cTend"></canvas></div>\n    </section>\n\n    <section class="panel">\n      <h2>Ranking por turno</h2>\n      <div class="sub" id="subGana"></div>\n      <div class="tu" id="ganaRes"></div>\n      <div class="chart-box"><canvas id="cGana"></canvas></div>\n      <h3 class="gana-t">Día por día</h3>\n      <div class="gana" id="gana"></div>\n    </section>\n\n    <section class="panel half">\n      <h2>Acumulado del mes, mes contra mes</h2>\n      <div class="sub">Cómo va sumando cada mes día a día. Sirve para saber si vamos por encima o por debajo del ritmo anterior.</div>\n      <div class="chart-box"><canvas id="cAcum"></canvas></div>\n    </section>\n\n    <section class="panel half">\n      <div class="panel-head">\n        <div><h2>Mes a mes</h2><div class="sub" id="subMes"></div></div>\n        <div class="seg-ctrl" data-ui="mensual">\n          <button type="button" data-v="prom">Promedio diario</button><button type="button" data-v="acum">Total del mes</button>\n        </div>\n      </div>\n      <div class="chart-box"><canvas id="cMes"></canvas></div>\n    </section>\n\n    <section class="panel">\n      <div class="panel-head">\n        <div><h2>Semana a semana</h2><div class="sub" id="subSemanal"></div></div>\n        <div class="seg-ctrl" data-ui="semanal">\n          <button type="button" data-v="tot">Total de la semana</button><button type="button" data-v="prom">Promedio diario</button>\n        </div>\n      </div>\n      <div class="chart-box"><canvas id="cSemanal"></canvas></div>\n    </section>\n\n    <section class="panel wide">\n      <div class="panel-head">\n        <div><h2>Ranking</h2><div class="sub" id="subRank"></div></div>\n        <div class="seg-ctrl" data-ui="rank">\n          <button type="button" data-v="perfiles">Perfiles</button><button type="button" data-v="operadores">Operadores</button><button type="button" data-v="grupos">Grupos</button>\n        </div>\n      </div>\n      <div class="rank-tools">\n        <input type="search" id="rankQ" placeholder="Buscar por nombre" aria-label="Buscar en el ranking">\n        <button class="btn ghost" type="button" id="btnCsv">Descargar CSV</button>\n      </div>\n      <div class="table-scroll"><table id="tRank"></table></div>\n      <button class="btn ghost more" type="button" id="btnMore"></button>\n    </section>\n\n    <section class="panel side">\n      <h2>Top 5 perfiles por jornada</h2>\n      <div class="sub" id="subPodio"></div>\n      <div class="podium" id="podio"></div>\n    </section>\n\n    <section class="panel" id="panelBono">\n      <div class="panel-head">\n        <div><h2>Bono por jornada: operador que más retrae</h2><div class="sub" id="subBono"></div></div>\n        <button class="btn ghost" type="button" id="btnBonoCsv">Descargar CSV</button>\n      </div>\n      <div class="bono" id="bono"></div>\n    </section>\n\n    <section class="panel" id="panelHist">\n      <h2>Histórico de ganadores del bono</h2>\n      <div class="sub">Empieza en octubre de 2026. Se guarda solo cuando termina cada mes: queda "provisional" los primeros 5 días del mes siguiente, por si los monitores terminan de digitar, y después pasa a definitivo.</div>\n      <div class="table-scroll"><table id="tHist"></table></div>\n    </section>\n\n    <section class="panel" id="panelPerfil">\n      <div class="panel-head">\n        <div><h2>ID de perfil anotado como cliente</h2><div class="sub" id="subPerfil"></div></div>\n        <div class="ids-top">\n          <div class="seg-ctrl" data-ui="perfilVer"><button type="button" data-v="todos">Todo el histórico</button><button type="button" data-v="pend">Solo sin corregir</button></div>\n          <button class="btn ghost" type="button" id="btnPerfilCsv">Descargar CSV</button>\n        </div>\n      </div>\n      <div class="gana-res" id="perfilRes"></div>\n      <div class="table-scroll"><table id="tPerfil"></table></div>\n      <button class="btn ghost more" type="button" id="btnPerfilMore"></button>\n      <details class="codigos"><summary>Ver el ID de cada perfil</summary><div class="chips" id="perfilCodigos"></div></details>\n    </section>\n\n    <section class="panel" id="panelIds">\n      <div class="panel-head">\n        <div><h2>IDs de clientes</h2><div class="sub" id="subIds"></div></div>\n        <div class="ids-top">\n          <input type="search" id="idQ" placeholder="Buscar un ID en todos los meses" inputmode="numeric" aria-label="Buscar un ID de cliente">\n          <button class="btn" type="button" id="btnIdQ">Buscar</button>\n        </div>\n      </div>\n      <div class="ids-tools" id="idsTools">\n        <select id="idPerfil" aria-label="Filtrar IDs por perfil"></select>\n        <button class="btn ghost" type="button" id="btnIdCsv">Descargar CSV</button>\n      </div>\n      <div class="cuadre" id="idCuadre"></div>\n      <div class="difs" id="idDifs" hidden></div>\n      <div class="table-scroll"><table id="tIds"></table></div>\n      <button class="btn ghost more" type="button" id="btnIdMore"></button>\n      <div class="rep" id="idRep"></div>\n    </section>\n\n    <section class="panel">\n      <h2>Mapa de calor por grupo y día</h2>\n      <div class="sub" id="subCalor"></div>\n      <div class="table-scroll"><table class="heat" id="tCalor"></table></div>\n    </section>\n\n    <section class="panel half">\n      <h2>Promedio por día de la semana</h2>\n      <div class="sub" id="subSem"></div>\n      <div class="chart-box"><canvas id="cSem"></canvas></div>\n    </section>\n\n    <div class="sec-mon sg-top" id="segMonTop"><div><h2 class="vt">Seguimiento a monitores</h2><div class="sub">Todo lo de los monitores en un solo lugar. Toca la tarjeta de un monitor (o elígelo aquí) para ver solo lo suyo.</div><div class="sub" id="sgEst" style="color:var(--oro-tinta,#7A5D00);font-weight:600"></div></div>\n      <div class="sg-sel"><label>Monitor<select id="sgMon"><option value="">Todos</option></select></label><label>Periodo<select id="sgPer"><option value="hoy">Hoy</option><option value="ayer">Ayer</option><option value="semana">Esta semana</option><option value="7">Últimos 7 días</option><option value="mes">Este mes</option><option value="mesant">Mes pasado</option><option value="dia">Un día…</option><option value="rango">Entre fechas…</option><option value="todo">Todo</option></select></label><label hidden><span>Desde</span><input type="date" id="sgD1"></label><label hidden><span>Hasta</span><input type="date" id="sgD2"></label></div></div>\n    <div class="sec-mon" id="segMonK"></div>\n    <div class="sec-mon sg-tabs" id="sgTabs" role="tablist" aria-label="Seguimiento a monitores"></div>\n    <section class="panel sec-mon sg-p" data-sg="nov">\n      <h2>Novedades que registraron los monitores</h2><div class="sub">Todo lo que cada monitor anotó en auditoría, del más reciente al más viejo: faltas de operadores, multimedia, control de tareas, coberturas y cambios de perfil. Usa el periodo y el monitor de arriba; toca un tipo para ver solo ese.</div>\n      <div id="segNov"><div class="state" style="padding:18px 0">Cargando…</div></div>\n    </section>\n    <section class="panel sec-mon sg-p" data-sg="prod">\n      <h2>Productividad y tiempos de los monitores</h2><div class="sub">Por cada turno: lo que dejó registrado cada monitor y a qué hora (IDs verificados, clientes digitados, tareas, multimedia, faltas, revisión por puntos), su break y los ratos sin ningún registro. Usa el periodo y el monitor de arriba.</div>\n      <div id="segProd"><div class="state" style="padding:18px 0">Cargando…</div></div>\n    </section>\n    <section class="panel sec-mon sg-p" data-sg="mm">\n      <h2>Multimedia y tareas de los monitores</h2><div class="sub">Arriba, cómo va cada monitor que está de turno (si lleva 4 horas o más y le falta alguna tarea, sale en rojo y te llega el aviso). Abajo, los perfiles a los que cada monitor debe revisarles la multimedia cada semana.</div>\n      <div id="segMm"><div class="state" style="padding:18px 0">Cargando…</div></div>\n    </section>\n    <section class="panel sec-mon sg-p" data-sg="cuadra">\n      <h2>No cuadran con lo digitado</h2><div class="sub">El número que el monitor puso en «Clientes Nuevos – Monitores» no coincide con los IDs que cuentan, o el turno ya cerró y no lo ha digitado. Cada fila dice por qué. «Monitor»: quien digitó esa celda (o el de ese turno, si falta digitar). Se quitan solos cuando se corrige. Aquí salen todos los pendientes, sin importar el periodo.</div>\n      <div id="segMonPend"><div class="state" style="padding:18px 0">Cargando…</div></div>\n      <div id="segSinTr"></div>\n    </section>\n    <section class="panel sec-mon sg-p" data-sg="porver">\n      <h2>Por verificar</h2><div class="sub">Anotados por el operador y todavía sin revisar por un monitor. «Le tocaba a»: el monitor que estaba de turno cuando el operador lo anotó, según su horario (pestañas «Personal» del archivo de horarios). Lo anotado en los últimos 10 minutos de un turno le toca al monitor que entra.</div>\n      <div id="segPorVer"><div class="state" style="padding:18px 0">Cargando…</div></div>\n    </section>\n    <section class="panel sec-mon sg-p" data-sg="rech">\n      <h2>Rechazados sin corregir</h2><div class="sub">El monitor dijo «No está retraído»: no cuentan y siguen en la tabla del operador (debe corregirlos o borrarlos). Si revisaste en la plataforma y el monitor se equivocó, toca «Sí está retraído»: vuelve a contar para el operador y queda a tu nombre.</div>\n      <div id="segRech"><div class="state" style="padding:18px 0">Cargando…</div></div>\n    </section>\n    <section class="panel sec-mon sg-p" data-sg="sinver">\n      <h2>Digitados sin verificar</h2><div class="sub">El monitor pasó el número a su archivo sin revisar estos IDs en la plataforma.</div>\n      <div id="segSinVer"><div class="state" style="padding:18px 0">Cargando…</div></div>\n    </section>\n    <section class="panel sec-mon sg-p" data-sg="verif">\n      <h2>Verificados</h2><div class="sub">Quién verificó cada ID y cuándo, en el periodo elegido. Si un monitor se equivocó, corrígelo aquí (queda a tu nombre).</div>\n      <div id="segMonVer"><div class="state" style="padding:18px 0">Cargando…</div></div>\n    </section>\n    <section class="panel sec-mon sg-p" data-sg="hall">\n      <h2>Hallazgos de monitores</h2><div class="sub">Lo que encuentras en el turno de un monitor, con fotos de evidencia. El monitor lo ve en su panel y responde «Entendido» o «No estoy de acuerdo». Se cuentan las reincidencias (mismo monitor, mismo tipo).</div>\n      <div id="segHall"><div class="state" style="padding:18px 0">Cargando…</div></div>\n    </section>\n    <section class="panel sec-mon sg-p" data-sg="err">\n      <h2>Errores corregidos</h2><div class="sub">Verificaciones que supervisión corrigió: el monitor dijo «No está retraído» y sí lo estaba, o al revés. Queda el registro de cada caso, por monitor.</div>\n      <div id="segErr"><div class="state" style="padding:18px 0">Cargando…</div></div>\n    </section>\n    <section class="panel sec-mon sg-p" data-sg="sol">\n      <h2>Solicitudes de corrección</h2><div class="sub">Los monitores no pueden cambiar lo que ya verificaron: cuando avisan que se equivocaron, revisa y toca «Corregir» (queda a tu nombre) o «Descartar».</div>\n      <div id="segSol"></div>\n    </section>\n    <section class="panel sec-mon sg-p" data-sg="cncru">\n      <h2>Cliente nuevo: lo que marcó el monitor contra lo que anotó el operador</h2><div class="sub">En el control de tareas el monitor marca si el perfil tuvo cliente nuevo. Aquí se cruza con los IDs que el operador anotó en ese perfil y esa jornada. Solo salen los que no coinciden.</div>\n      <div id="segCn"><div class="state" style="padding:18px 0">Cargando…</div></div>\n    </section>\n    <section class="panel sec-mon sg-p" data-sg="ntt">\n      <h2>Novedades de turno</h2><div class="sub">Las situaciones que cada monitor registró con un operador durante su turno (con pantallazo) y lo que respondió el operador. Se filtra con el monitor y el periodo de arriba.</div>\n      <div id="segNtt"><div class="state" style="padding:18px 0">Cargando…</div></div>\n    </section>\n    <section class="panel sec-mon sg-p" data-sg="dej">\n      <h2>IDs dejados al siguiente turno</h2><div class="sub">Turnos en los que el monitor terminó y dejó IDs sin verificar, que le tocó verificar al compañero que entró. Desde aquí puedes ponerle el hallazgo.</div>\n      <div id="segDej"><div class="state" style="padding:18px 0">Cargando…</div></div>\n    </section>\n    <section class="panel sec-mon sg-p" data-sg="hoja">\n      <div class="panel-head">\n        <div><h2>Hoja del mes: lo que digitan los monitores</h2><div class="sub" id="subHistMon"></div></div>\n        <div class="rank-tools"><input type="search" id="histMonQ" placeholder="Buscar grupo, operador, perfil o monitor" aria-label="Buscar en los registros de los monitores"></div>\n      </div>\n      <div id="histMon"></div>\n    </section>\n\n    <section class="panel">\n      <div class="panel-head">\n        <div><h2>Perfiles sin retraer en el turno</h2><div class="sub" id="subSinRet"></div></div>\n        <div class="seg-ctrl" data-ui="sinRet"><button type="button" data-v="aten">Para atender</button><button type="button" data-v="todos">Todos los operadores</button></div>\n      </div>\n      <div id="sinRet"></div>\n    </section>\n\n    <section class="panel">\n      <div class="panel-head">\n        <div><h2>Histórico de perfiles sin retraer</h2><div class="sub" id="subHistSinRet"></div></div>\n        <div class="rank-tools"><div class="seg-ctrl" data-ui="srHist"><button type="button" data-v="todos">Todo</button><button type="button" data-v="cero">Perfiles en cero</button><button type="button" data-v="noop">No operó</button></div>\n          <input type="search" id="histSinRetQ" placeholder="Buscar grupo, operador o perfil" aria-label="Buscar en el histórico de perfiles sin retraer">\n          <button class="btn ghost" type="button" id="histSinRetCsv">Descargar CSV</button></div>\n      </div>\n      <div id="histSinRet"></div>\n    </section>\n\n    <section class="panel">\n      <h2>Para revisar</h2>\n      <div class="sub" id="subAl"></div>\n      <div class="alerts" id="alertas"></div>\n    </section>\n\n    <section class="panel">\n      <h2>Contingencias por día</h2>\n      <div class="sub" id="subCont"></div>\n      <div id="contDias"></div>\n    </section>\n  </div>`;
 }
 
 function enlazarControles() {
@@ -3098,11 +3099,11 @@ try {
  SEGMON.d2 = localStorage.getItem("sg_d2") || "";
 } catch (e) {}
 
-const SG_TABS = [ [ "nov", "Novedades registradas", "" ], [ "ntt", "Novedades de turno (monitor → operador)", "" ], [ "prod", "Productividad", "" ], [ "cuadra", "No cuadran", "r" ], [ "porver", "Por verificar", "a" ], [ "rech", "Rechazados sin corregir", "r" ], [ "sinver", "Digitados sin verificar", "r" ], [ "verif", "Verificados", "" ], [ "hall", "Hallazgos", "p" ], [ "err", "Errores corregidos", "r" ], [ "sol", "Solicitudes de corrección", "a" ], [ "cncru", "Cliente nuevo: monitor vs. registro", "r" ], [ "dej", "IDs dejados al siguiente turno", "r" ], [ "hoja", "Hoja del mes", "" ] ];
+const SG_TABS = [ [ "nov", "Novedades registradas", "" ], [ "ntt", "Novedades de turno (monitor → operador)", "" ], [ "prod", "Productividad", "" ], [ "mm", "Multimedia y tareas", "" ], [ "cuadra", "No cuadran", "r" ], [ "porver", "Por verificar", "a" ], [ "rech", "Rechazados sin corregir", "r" ], [ "sinver", "Digitados sin verificar", "r" ], [ "verif", "Verificados", "" ], [ "hall", "Hallazgos", "p" ], [ "err", "Errores corregidos", "r" ], [ "sol", "Solicitudes de corrección", "a" ], [ "cncru", "Cliente nuevo: monitor vs. registro", "r" ], [ "dej", "IDs dejados al siguiente turno", "r" ], [ "hoja", "Hoja del mes", "" ] ];
 
-const SG_GRUPOS = [ [ "nov", "Novedades registradas", [ "nov", "ntt" ], "Lo que cada monitor anotó en auditoría (faltas, multimedia, tareas, coberturas y cambios de perfil) y las novedades de turno que le registró a cada operador, con su respuesta." ], [ "prod", "Productividad", [ "prod" ], "Qué hizo cada monitor en cada turno, su break y los ratos sin registros." ], [ "ids", "IDs y clientes", [ "cuadra", "porver", "rech", "sinver", "verif", "cncru", "dej", "err", "sol", "hoja" ], "La verificación de IDs y lo que digitan en «Clientes Nuevos – Monitores»." ], [ "hall", "Hallazgos", [ "hall" ], "Lo que supervisión le encontró a un monitor y su respuesta." ] ];
+const SG_GRUPOS = [ [ "nov", "Novedades registradas", [ "nov", "ntt" ], "Lo que cada monitor anotó en auditoría (faltas, multimedia, tareas, coberturas y cambios de perfil) y las novedades de turno que le registró a cada operador, con su respuesta." ], [ "prod", "Productividad", [ "prod" ], "Qué hizo cada monitor en cada turno, su break y los ratos sin registros." ], [ "mm", "Multimedia y tareas", [ "mm" ], "Los perfiles de multimedia que le tocan a cada monitor cada semana y cómo va cada monitor de turno con sus tareas." ], [ "ids", "IDs y clientes", [ "cuadra", "porver", "rech", "sinver", "verif", "cncru", "dej", "err", "sol", "hoja" ], "La verificación de IDs y lo que digitan en «Clientes Nuevos – Monitores»." ], [ "hall", "Hallazgos", [ "hall" ], "Lo que supervisión le encontró a un monitor y su respuesta." ] ];
 
-const sgGrupos = () => SG_GRUPOS.filter((g => !(window.ES_PRIME === false && g[0] === "nov")));
+const sgGrupos = () => SG_GRUPOS.filter((g => !(window.ES_PRIME === false && (g[0] === "nov" || g[0] === "mm"))));
 
 const sgGrupoDe = t => sgGrupos().find((g => g[2].indexOf(t) >= 0)) || sgGrupos()[0];
 
@@ -3392,6 +3393,7 @@ function sgMostrarTab() {
  if (SEGMON.tab === "ntt") sgNttRender();
  if (SEGMON.tab === "cncru") sgCnRender();
  if (SEGMON.tab === "prod") sgProdRender();
+ if (SEGMON.tab === "mm") sgMmRender();
  if (SEGMON.tab === "nov") sgNovRender();
  if (SEGMON.tab === "hoja") {
   try {
@@ -4147,6 +4149,7 @@ function sgPonerMon(m) {
  HALLS.mon = SEGMON.mon;
  segMonRender();
  if (SEGMON.tab === "prod") sgProdRender();
+ if (SEGMON.tab === "mm") sgMmRender();
  if (SEGMON.tab === "nov") sgNovRender();
  try {
   hallRender(true);
@@ -5677,6 +5680,294 @@ function novPorConfirmar() {
  };
  window.avisoNovConfVer = ver;
  setInterval(ver, 5e3);
+})();
+
+/***************** MULTIMEDIA ASIGNADA Y TAREAS DE LOS MONITORES (Seguimiento a monitores → Multimedia y tareas) *****************/
+// · La asignación (qué perfiles le tocan a cada monitor, por semana) la pone solo la dueña; los demás supervisores la ven.
+// · Aviso fijo a supervisión cuando un monitor lleva 4 horas de turno y le falta alguna tarea.
+// · A cada monitor le salen sus perfiles en «Mis pendientes».
+const MMA = {
+ plan: null,
+ mes: "",
+ cargando: false,
+ est: null,
+ tEst: 0,
+ pidiendo: false,
+ ed: null,
+ msg: "",
+ guardando: false
+};
+
+function mmRun(fn, args, listo) {
+ if (!esApps) return listo({
+  ok: false,
+  error: "Esto solo funciona en la página publicada."
+ });
+ const r = google.script.run.withSuccessHandler((t => {
+  let d;
+  try {
+   d = typeof t === "string" ? JSON.parse(t) : t;
+  } catch (e) {
+   d = null;
+  }
+  listo(d || {
+   ok: false,
+   error: "No se pudo leer la respuesta."
+  });
+ })).withFailureHandler((e => listo({
+  ok: false,
+  error: e && e.message || "No se pudo conectar."
+ })));
+ r[fn](...args);
+}
+
+(function() {
+ const st = document.createElement("style");
+ st.textContent = ".mm-h{font-size:15px;margin:18px 0 8px}.mm-h:first-child{margin-top:4px}.mm-cs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}.mm-c{border:1px solid var(--line,#d9d6cc);border-left:5px solid #2E9E6B;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45}.mm-c.mm-al{border-left-color:#B3312A;background:rgba(179,49,42,.07)}.mm-c.mm-pe{border-left-color:#C9A227}.mm-c ul{margin:6px 0 0 18px;padding:0}.mm-c small{opacity:.75}.mm-chs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.mm-ch{display:inline-block;border:1px solid var(--line,#d9d6cc);border-radius:999px;padding:2px 10px;font-size:12.5px;white-space:nowrap}.mm-ch.mm-si{border-color:#2E9E6B;background:rgba(46,158,107,.14);font-weight:600}.mm-ch.mm-se{border-style:dashed}.mm-bar{display:flex;align-items:center;gap:10px;margin:6px 0 10px;flex-wrap:wrap}.mm-bar b{min-width:150px;text-align:center}.mm-tw{overflow-x:auto}.mm-t{border-collapse:collapse;width:100%;font-size:13.5px}.mm-t th,.mm-t td{border:1px solid var(--line,#d9d6cc);padding:8px 10px;vertical-align:top;text-align:left}.mm-t th{white-space:nowrap;font-weight:600}.mm-t th.mm-hoy,.mm-t td.mm-hoy{background:rgba(201,162,39,.12)}.mm-t td .btn{margin-top:6px;padding:3px 10px;font-size:12px}.mm-ed{border:2px solid #C9A227;border-radius:14px;padding:14px 16px;margin-top:14px}.mm-ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 14px;margin:10px 0}.mm-ops label{display:flex;gap:7px;align-items:flex-start;font-size:13.5px;cursor:pointer}.mm-ops small{opacity:.7}.mm-nota{font-size:13px;opacity:.8;margin:6px 0}#avisoMmTar{position:fixed;left:16px;bottom:14px;z-index:59;width:min(420px,calc(100% - 32px));background:#fff;color:#16171B;border:2px solid #B3312A;border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.35);padding:12px 14px;font-size:13.5px;line-height:1.45;max-height:60vh;overflow:auto}#avisoMmTar[hidden]{display:none}#avisoMmTar ul{margin:4px 0 8px 18px;padding:0}#avisoMmTar .mm-bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}#avisoMmTar button{border:1px solid #16171B;background:#16171B;color:#fff;border-radius:999px;padding:5px 14px;font-size:13px;cursor:pointer}#avisoMmTar button.mm-g{background:transparent;color:#16171B}#monMM{margin:0 0 14px}#monMM .mm-c{background:var(--card,transparent)}";
+ document.head.appendChild(st);
+})();
+
+const mmHoras = m => m < 60 ? m + " min" : Math.floor(m / 60) + " h" + (m % 60 ? " " + m % 60 + " min" : "");
+
+const mmChips = xs => xs.map((x => '<span class="mm-ch' + (x.hoy ? " mm-si" : x.sem ? " mm-se" : "") + '">' + (x.hoy ? "✓ " : "") + esc(x.p) + (!x.hoy && x.sem ? " · ya esta semana" : "") + "</span>")).join("");
+
+function mmCargarEstado(forzar) {
+ if (MMA.pidiendo || !forzar && Date.now() - MMA.tEst < 9e4) return;
+ if (typeof ROL === "undefined" || ROL !== "sup" || typeof clave === "undefined" || !clave || window.ES_PRIME === false) return;
+ MMA.pidiendo = true;
+ mmRun("tareasMonitoresTurno", [ clave ], (d => {
+  MMA.pidiendo = false;
+  MMA.tEst = Date.now();
+  MMA.est = d;
+  try {
+   if (typeof SEGMON !== "undefined" && SEGMON.tab === "mm") sgMmRender();
+  } catch (e) {}
+  try {
+   mmAvisoVer();
+  } catch (e) {}
+ }));
+}
+
+function mmCargarPlan(mes) {
+ if (MMA.cargando) return;
+ MMA.cargando = true;
+ mmRun("multimediaPlan", [ clave, typeof supNombre === "string" ? supNombre : "", mes || MMA.mes || "" ], (d => {
+  MMA.cargando = false;
+  MMA.plan = d;
+  if (d && d.ok) MMA.mes = d.mes;
+  try {
+   if (SEGMON.tab === "mm") sgMmRender();
+  } catch (e) {}
+ }));
+}
+
+function mmMesTxt(m) {
+ const N = [ "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre" ];
+ return N[Number(m.slice(5, 7)) - 1] + " " + m.slice(0, 4);
+}
+
+function mmMesMas(m, n) {
+ const d = new Date(Date.UTC(Number(m.slice(0, 4)), Number(m.slice(5, 7)) - 1 + n, 1));
+ return d.getUTCFullYear() + "-" + ("0" + (d.getUTCMonth() + 1)).slice(-2);
+}
+
+function sgMmRender() {
+ const c = document.getElementById("segMm");
+ if (!c) return;
+ if (!MMA.plan && !MMA.cargando) mmCargarPlan();
+ mmCargarEstado();
+ const E = MMA.est, P = MMA.plan;
+ let h = '<h3 class="mm-h">Monitores de turno ahora</h3>';
+ if (!E) h += '<div class="state" style="padding:12px 0">Revisando las tareas de los monitores…</div>'; else if (!E.ok) h += '<div class="state" style="padding:12px 0">' + esc(E.error || "No se pudo revisar.") + "</div>"; else if (!E.items.length) h += '<div class="state" style="padding:12px 0">Según el horario, en este momento no hay ningún monitor de turno.</div>'; else h += '<div class="mm-cs">' + E.items.map((x => {
+  const cl = x.alerta ? "mm-al" : x.faltan.length ? "mm-pe" : "";
+  return '<div class="mm-c ' + cl + '"><b>' + esc(x.n) + "</b> · turno " + x.ini + " a " + x.fin + "<br><small>Lleva " + mmHoras(x.min) + " de turno</small>" + (x.faltan.length ? "<div style=\"margin-top:6px\"><b>" + (x.alerta ? "⚠ Lleva " + E.horas + " horas o más y le falta:" : "Le falta (todavía no lleva " + E.horas + " horas):") + "</b><ul>" + x.faltan.map((f => "<li>" + esc(f) + "</li>")).join("") + "</ul></div>" : '<div style="margin-top:6px"><b>✓ Tiene todas sus tareas al día.</b></div>') + (x.mm.length ? '<div class="mm-chs">' + mmChips(x.mm) + "</div>" : "") + "</div>";
+ })).join("") + '</div><div class="mm-nota">En cada turno el monitor debe revisar la multimedia de al menos ' + E.min + " de sus perfiles. Se actualiza solo cada 2 minutos. <button type=\"button\" class=\"btn ghost\" id=\"mmRe\">Actualizar ahora</button></div>";
+ h += '<h3 class="mm-h">Perfiles de multimedia de cada monitor, por semana</h3>';
+ if (!P) h += '<div class="state" style="padding:12px 0">Cargando la asignación…</div>'; else if (!P.ok) h += '<div class="state" style="padding:12px 0">' + esc(P.error || "No se pudo cargar.") + ' <button type="button" class="btn ghost" id="mmPlanRe">Intentar de nuevo</button></div>'; else {
+  h += '<div class="mm-bar"><button type="button" class="btn ghost" data-mmm="-1">‹ Mes anterior</button><b>' + mmMesTxt(P.mes) + '</b><button type="button" class="btn ghost" data-mmm="1">Mes siguiente ›</button></div>';
+  h += '<div class="mm-nota">' + (P.edita ? "Toca «Asignar» o «Cambiar» en la semana de cada monitor. Puedes dejar listo todo el mes de una vez." : "Solo la ve supervisión; la asignación la pone Luizzana.") + "</div>";
+  if (!P.monitores.length) h += '<div class="state" style="padding:12px 0">No hay monitores en la pestaña «PERSONAL» del horario.</div>'; else {
+   h += '<div class="mm-tw"><table class="mm-t"><thead><tr><th>Monitor</th>' + P.semanas.map((s => '<th class="' + (s.l === P.lunesHoy ? "mm-hoy" : "") + '">' + s.txt + (s.l === P.lunesHoy ? "<br><small>esta semana</small>" : "") + "</th>")).join("") + "</tr></thead><tbody>";
+   P.monitores.forEach((m => {
+    h += "<tr><td><b>" + esc(m) + "</b></td>" + P.semanas.map((s => {
+     const ps = P.asig[s.l + "|" + nrm(m)] || [];
+     return '<td class="' + (s.l === P.lunesHoy ? "mm-hoy" : "") + '">' + (ps.length ? '<div class="mm-chs" style="margin-top:0">' + ps.map((p => '<span class="mm-ch">' + esc(p) + "</span>")).join("") + "</div>" : '<span style="opacity:.6">Sin asignar</span>') + (P.edita ? '<br><button type="button" class="btn ghost" data-mme="' + s.l + "|" + esc(m) + '">' + (ps.length ? "Cambiar" : "Asignar") + "</button>" : "") + "</td>";
+    })).join("") + "</tr>";
+   }));
+   h += "</tbody></table></div>";
+  }
+  if (P.edita && MMA.ed) {
+   const s = P.semanas.find((x => x.l === MMA.ed.l)), mios = {};
+   (P.asig[MMA.ed.l + "|" + nrm(MMA.ed.n)] || []).forEach((p => {
+    mios[nrm(p)] = 1;
+   }));
+   const deOtro = {};
+   P.monitores.forEach((m => {
+    if (nrm(m) === nrm(MMA.ed.n)) return;
+    (P.asig[MMA.ed.l + "|" + nrm(m)] || []).forEach((p => {
+     deOtro[nrm(p)] = m.split(" ")[0];
+    }));
+   }));
+   const lista = P.perfiles.slice();
+   Object.keys(mios).forEach((k => {
+    if (!lista.some((p => nrm(p) === k))) lista.push((P.asig[MMA.ed.l + "|" + nrm(MMA.ed.n)] || []).find((p => nrm(p) === k)));
+   }));
+   h += '<div class="mm-ed" id="mmEd"><b>' + esc(MMA.ed.n) + "</b> · semana del " + (s ? s.txt : MMA.ed.l) + '<div class="mm-nota">Marca los perfiles a los que debe revisarles la multimedia esa semana.</div><div class="mm-ops">' + lista.map((p => '<label><input type="checkbox" value="' + esc(p) + '"' + (mios[nrm(p)] ? " checked" : "") + "><span>" + esc(p) + (deOtro[nrm(p)] ? " <small>(lo tiene " + esc(deOtro[nrm(p)]) + ")</small>" : "") + "</span></label>")).join("") + '</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="mmGuardar"' + (MMA.guardando ? " disabled" : "") + '>Guardar esta semana</button><button type="button" class="btn ghost" id="mmGuardarMes"' + (MMA.guardando ? " disabled" : "") + ">Guardar igual en todas las semanas de " + mmMesTxt(P.mes).split(" ")[0].toLowerCase() + '</button><button type="button" class="btn ghost" id="mmCancelar">Cancelar</button></div><div class="mm-nota" id="mmMsg">' + esc(MMA.msg || "") + "</div></div>";
+  } else if (MMA.msg) h += '<div class="mm-nota">' + esc(MMA.msg) + "</div>";
+ }
+ c.innerHTML = h;
+ const re = document.getElementById("mmRe");
+ if (re) re.onclick = () => {
+  MMA.est = null;
+  mmCargarEstado(true);
+  sgMmRender();
+ };
+ const pr = document.getElementById("mmPlanRe");
+ if (pr) pr.onclick = () => {
+  MMA.plan = null;
+  sgMmRender();
+ };
+ c.querySelectorAll("[data-mmm]").forEach((b => b.onclick = () => {
+  const m = mmMesMas(MMA.mes, Number(b.dataset.mmm));
+  MMA.plan = null;
+  MMA.ed = null;
+  MMA.msg = "";
+  mmCargarPlan(m);
+  sgMmRender();
+ }));
+ c.querySelectorAll("[data-mme]").forEach((b => b.onclick = () => {
+  const i = b.dataset.mme.indexOf("|");
+  MMA.ed = {
+   l: b.dataset.mme.slice(0, i),
+   n: b.dataset.mme.slice(i + 1)
+  };
+  MMA.msg = "";
+  sgMmRender();
+  const e = document.getElementById("mmEd");
+  if (e && e.scrollIntoView) e.scrollIntoView({
+   block: "nearest",
+   behavior: "smooth"
+  });
+ }));
+ const guardar = todas => {
+  const ps = Array.from(c.querySelectorAll("#mmEd input[type=checkbox]:checked")).map((x => x.value));
+  const cambios = (todas ? MMA.plan.semanas.map((s => s.l)) : [ MMA.ed.l ]).map((l => ({
+   l: l,
+   n: MMA.ed.n,
+   p: ps
+  })));
+  MMA.guardando = true;
+  MMA.msg = "Guardando…";
+  sgMmRender();
+  mmRun("guardarMultimediaPlan", [ clave, typeof supNombre === "string" ? supNombre : "", JSON.stringify(cambios) ], (d => {
+   MMA.guardando = false;
+   if (d.ok) {
+    MMA.plan.asig = d.asig;
+    MMA.msg = "Guardado: " + MMA.ed.n + (todas ? ", todas las semanas del mes." : ".");
+    MMA.ed = null;
+    MMA.est = null;
+    mmCargarEstado(true);
+   } else MMA.msg = d.error || "No se pudo guardar.";
+   sgMmRender();
+  }));
+ };
+ const g1 = document.getElementById("mmGuardar"), g2 = document.getElementById("mmGuardarMes"), ca = document.getElementById("mmCancelar");
+ if (g1) g1.onclick = () => guardar(false);
+ if (g2) g2.onclick = () => guardar(true);
+ if (ca) ca.onclick = () => {
+  MMA.ed = null;
+  MMA.msg = "";
+  sgMmRender();
+ };
+}
+
+// Aviso fijo a supervisión: monitores que llevan 4 horas o más y les falta alguna tarea
+let mmAvisoVer = () => {};
+
+(function() {
+ const caja = document.createElement("div");
+ caja.id = "avisoMmTar";
+ caja.hidden = true;
+ caja.setAttribute("role", "alert");
+ document.body.appendChild(caja);
+ let callado = "", hasta = 0;
+ mmAvisoVer = () => {
+  const E = MMA.est, xs = typeof ROL !== "undefined" && ROL === "sup" && E && E.ok ? E.items.filter((x => x.alerta)) : [];
+  const fz = xs.map((x => x.n + ":" + x.faltan.join(";"))).join("|");
+  if (!xs.length || fz === callado && Date.now() < hasta) {
+   caja.hidden = true;
+   return;
+  }
+  caja.hidden = false;
+  caja.innerHTML = "<b>⚠ " + (xs.length === 1 ? "Un monitor lleva " : xs.length + " monitores llevan ") + E.horas + " horas o más de turno y le" + (xs.length === 1 ? "" : "s") + " falta alguna tarea</b>" + xs.map((x => "<div style=\"margin-top:6px\"><b>" + esc(x.n) + "</b> · lleva " + mmHoras(x.min) + "<ul>" + x.faltan.map((f => "<li>" + esc(f) + "</li>")).join("") + "</ul></div>")).join("") + '<div class="mm-bt"><button type="button" id="mmAvVer">Ver detalle</button><button type="button" class="mm-g" id="mmAvOk">Entendido (15 min)</button></div>';
+  document.getElementById("mmAvOk").onclick = () => {
+   callado = fz;
+   hasta = Date.now() + 15 * 6e4;
+   caja.hidden = true;
+  };
+  document.getElementById("mmAvVer").onclick = () => {
+   try {
+    SEGMON.tab = "mm";
+    localStorage.setItem("sg_tab", "mm");
+   } catch (e) {}
+   try {
+    if (typeof verVista === "function") verVista("segmon");
+   } catch (e) {}
+   try {
+    sgResumen();
+   } catch (e) {}
+   callado = fz;
+   hasta = Date.now() + 5 * 6e4;
+   caja.hidden = true;
+  };
+ };
+ setInterval((() => {
+  try {
+   mmCargarEstado();
+   mmAvisoVer();
+  } catch (e) {}
+ }), 3e4);
+})();
+
+// El monitor: sus perfiles de multimedia de la semana, en «Mis pendientes»
+(function() {
+ const M = {
+  d: null,
+  t: 0,
+  pidiendo: false
+ };
+ const ver = () => {
+  const c = document.getElementById("monMM");
+  if (!c) return;
+  const d = M.d;
+  if (!d || !d.ok || d.sin) {
+   c.hidden = true;
+   return;
+  }
+  const listo = d.hoy >= d.min;
+  c.hidden = false;
+  c.innerHTML = '<div class="mm-c ' + (listo ? "" : "mm-pe") + '"><b>Multimedia: ' + (d.mm.length ? "tus perfiles de esta semana" : "esta semana no tienes perfiles asignados") + "</b><br>En cada turno debes revisar la multimedia de al menos " + d.min + (d.mm.length ? " de estos perfiles" : " perfiles") + " y registrarlo en «Registro de auditoría»." + (d.enTurno ? " <b>" + (listo ? "✓ En este turno ya llevas " + d.hoy + "." : "En este turno llevas " + d.hoy + " de " + d.min + ".") + "</b>" : "") + (d.mm.length ? '<div class="mm-chs">' + mmChips(d.mm) + "</div>" : "") + "</div>";
+ };
+ const pedir = () => {
+  if (M.pidiendo || typeof MON === "undefined" || !MON.clave || !MON.nombre || window.ES_PRIME === false || Date.now() - M.t < 12e4) return;
+  M.pidiendo = true;
+  mmRun("miMultimedia", [ MON.clave, MON.nombre ], (d => {
+   M.pidiendo = false;
+   M.t = Date.now();
+   if (d && d.ok) M.d = d;
+   ver();
+  }));
+ };
+ window.mmMonVer = () => {
+  M.t = 0;
+  pedir();
+ };
+ setInterval((() => {
+  try {
+   const v = document.getElementById("vistaMon");
+   if (v && !v.hidden) pedir();
+  } catch (e) {}
+ }), 2e4);
 })();
 
 function guardarAusenciaUI(g, o, fecha, boton, msg, just, motivo) {
@@ -19236,4 +19527,4 @@ const AV = {
 })();</script>
 </body>
 </html>
-<!-- var HUELLA = '465f79c61f47' -->
+<!-- var HUELLA = '8828122965e5' -->
