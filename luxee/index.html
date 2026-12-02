@@ -24,7 +24,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycby3GwgzMEi7DcXUkfCtX9J
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "64330a90ed56";
+ var HUELLA = "2e3969484417";
  function revisarVersion() {
   if (document.getElementById("avisoVersion")) return;
   fetch(location.pathname + "?huella=" + Date.now(), {
@@ -5775,7 +5775,7 @@ function sgMmRender() {
  let h = '<h3 class="mm-h">Monitores de turno ahora</h3>';
  if (!E) h += '<div class="state" style="padding:12px 0">Revisando las tareas de los monitores…</div>'; else if (!E.ok) h += '<div class="state" style="padding:12px 0">' + esc(E.error || "No se pudo revisar.") + "</div>"; else if (!E.items.length) h += '<div class="state" style="padding:12px 0">Según el horario, en este momento no hay ningún monitor de turno.</div>'; else h += '<div class="mm-cs">' + E.items.map((x => {
   const cl = x.alerta ? "mm-al" : x.faltan.length ? "mm-pe" : "";
-  return '<div class="mm-c ' + cl + '"><b>' + esc(x.n) + "</b> · turno " + x.ini + " a " + x.fin + "<br><small>Lleva " + mmHoras(x.min) + " de turno</small>" + (x.faltan.length ? "<div style=\"margin-top:6px\"><b>" + (x.alerta ? "⚠ Lleva " + E.horas + " horas o más y le falta:" : "Le falta (todavía no lleva " + E.horas + " horas):") + "</b><ul>" + x.faltan.map((f => "<li>" + esc(f) + "</li>")).join("") + "</ul></div>" : '<div style="margin-top:6px"><b>✓ Tiene todas sus tareas al día.</b></div>') + (x.mm.length ? '<div class="mm-chs">' + mmChips(x.mm) + "</div>" : "") + "</div>";
+  return '<div class="mm-c ' + cl + '"><b>' + esc(x.n) + "</b> · turno " + x.ini + " a " + x.fin + "<br><small>Lleva " + mmHoras(x.min) + " de turno</small>" + (x.faltan.length ? "<div style=\"margin-top:6px\"><b>" + (x.alerta ? "⚠ Lleva " + E.horas + " horas o más y le falta:" : "Le falta (todavía no lleva " + E.horas + " horas):") + "</b><ul>" + x.faltan.map((f => "<li>" + esc(f) + "</li>")).join("") + "</ul></div>" : '<div style="margin-top:6px"><b>✓ Tiene todas sus tareas al día.</b></div>') + (x.mm.length ? '<div class="mm-chs">' + mmChips(x.mm) + "</div>" : "") + ((x.inact || []).length ? '<div style="margin-top:8px"><b>⏱ Ratos sin actividad en este turno (' + x.inact.length + "):</b><ul>" + x.inact.map((y => "<li>" + esc(y.de) + " · " + y.min + " min · dijo: «" + esc(y.dijo) + "»</li>")).join("") + "</ul></div>" : "") + "</div>";
  })).join("") + '</div><div class="mm-nota">En cada turno el monitor debe revisar la multimedia de al menos ' + E.min + " de sus perfiles. Se actualiza solo cada 2 minutos. <button type=\"button\" class=\"btn ghost\" id=\"mmRe\">Actualizar ahora</button></div>";
  h += '<h3 class="mm-h">Perfiles de multimedia de cada monitor, por semana</h3>';
  if (!P) h += '<div class="state" style="padding:12px 0">Cargando la asignación…</div>'; else if (!P.ok) h += '<div class="state" style="padding:12px 0">' + esc(P.error || "No se pudo cargar.") + ' <button type="button" class="btn ghost" id="mmPlanRe">Intentar de nuevo</button></div>'; else {
@@ -6049,8 +6049,31 @@ function monBreakBloqueo() {
    };
   }
  }
+ if (b === "solo") {
+  const f3 = b + "|" + t.breakHora + "|" + (MON.brkErr || "") + "|" + (MON.brkOcupado ? 1 : 0);
+  if (dl.dataset.f !== f3) {
+   dl.dataset.f = f3;
+   dl.innerHTML = '<div class="brk-c"><div class="brk-i">☕</div><h3>Break obligatorio sin marcar</h3><p>Tu break era a las <b>' + esc(t.breakHora) + "</b> y tenías hasta las <b>" + esc(t.breakObliga || t.bloqDesde) + '</b> para marcarlo. En el turno de la noche el break es obligatorio.</p><p>Hoy tu supervisor está de descanso, así que lo marcas tú. <b>La página queda bloqueada hasta que salgas a break</b>; cuando vuelvas, marcas tu regreso y se desbloquea.</p><button type="button" id="brkSalgo"' + (MON.brkOcupado ? " disabled" : "") + ">" + (MON.brkOcupado ? "Guardando…" : "Salgo a break") + '</button><div class="brk-e">' + esc(MON.brkErr || "") + '</div><p class="brk-n" id="brkHora"></p></div>';
+   const bs = document.getElementById("brkSalgo");
+   if (bs) bs.onclick = () => {
+    MON.brkOcupado = true;
+    MON.brkErr = "";
+    monBreakBloqueo();
+    mmRun("pausaMonitor", [ MON.clave, MON.nombre, "Break inicio" ], (r => {
+     MON.brkOcupado = false;
+     if (r && r.turno) MON.turno = r.turno;
+     MON.brkErr = r && r.ok ? "" : r && r.error || "No se pudo guardar; intenta de nuevo.";
+     MON.turnoT = Date.now();
+     try {
+      monTurnoPintar();
+     } catch (e) {}
+     monBreakBloqueo();
+    }));
+   };
+  }
+ }
  const f = b + "|" + t.bloqDesde + "|" + t.breakHora;
- if (b !== "break" && b !== "largo" && dl.dataset.f !== f) {
+ if (b !== "break" && b !== "largo" && b !== "solo" && dl.dataset.f !== f) {
   dl.dataset.f = f;
   dl.innerHTML = '<div class="brk-c"><div class="brk-i">☕</div>' + (b === "falta" ? "<h3>Break obligatorio sin marcar</h3><p>Tu break era a las <b>" + esc(t.breakHora) + "</b> y tenías hasta las <b>" + esc(t.breakObliga || t.bloqDesde) + "</b> para marcarlo. En el turno de la noche el break es obligatorio.</p><p><b>La página queda bloqueada.</b> Avísale a tu supervisor: solo supervisión puede marcar tu salida a break y tu regreso. Cuando marque tu regreso, la página se desbloquea sola.</p>" : "<h3>Estás en tu break</h3><p>Supervisión marcó tu salida a break a las <b>" + esc(t.bloqDesde) + "</b> (son " + (t.breakMin || 20) + " minutos).</p><p><b>La página sigue bloqueada.</b> Cuando vuelvas, avísale a tu supervisor para que marque tu regreso; en ese momento se desbloquea sola.</p>") + '<p class="brk-n" id="brkHora"></p></div>';
  }
@@ -6117,16 +6140,30 @@ function monBreakBloqueo() {
   t: 0,
   pidiendo: false,
   err: "",
-  ocupado: ""
+  ocupado: "",
+  calladoI: "",
+  hastaI: 0
  };
  const ver = () => {
-  const xs = typeof ROL !== "undefined" && ROL === "sup" && S.d && S.d.ok ? (S.d.mons || []).filter((m => m.bloq)) : [];
-  if (!xs.length) {
+  const esSup = typeof ROL !== "undefined" && ROL === "sup" && S.d && S.d.ok, tope = esSup && S.d.inactMin || 30;
+  const xs = esSup ? (S.d.mons || []).filter((m => m.bloq === "falta" || m.bloq === "sup")) : [];
+  const solos = esSup ? (S.d.mons || []).filter((m => m.bloq === "solo")) : [];
+  let ina = esSup ? (S.d.mons || []).filter((m => (m.inactMin || 0) >= tope)) : [];
+  const fzI = ina.map((m => m.n)).join("|");
+  if (ina.length && fzI === S.calladoI && Date.now() < S.hastaI) ina = [];
+  if (!xs.length && !ina.length && !solos.length) {
    caja.hidden = true;
    return;
   }
   caja.hidden = false;
-  caja.innerHTML = "<b>⚠ Break obligatorio del turno de la noche</b>" + xs.map(((m, i) => '<div class="brk-f"><span>' + (m.bloq === "falta" ? "<b>" + esc(m.n) + "</b> no marcó su break (era a las " + esc(m.breakHora) + "). Tiene la página bloqueada desde las " + esc(m.bloqDesde) + "." : "<b>" + esc(m.n) + "</b> está en break desde las " + esc(m.desde || m.bloqDesde) + " (lleva " + (m.min || 0) + " min). Su página sigue bloqueada hasta que marques que volvió.") + '</span><button type="button" data-brk="' + i + '"' + (S.ocupado ? " disabled" : "") + ">" + (S.ocupado === m.n ? "Guardando…" : m.bloq === "falta" ? "Marcar que salió a break" : "Marcar que volvió") + "</button></div>")).join("") + (S.err ? '<div class="brk-e">' + esc(S.err) + "</div>" : "");
+  const inaTxt = (ina.length ? '<div class="brk-f"><span><b>⏱ Sin actividad en la página:</b> ' + ina.map((m => "<b>" + esc(m.n) + "</b> lleva " + mmHoras(m.inactMin))).join(" · ") + '.</span><button type="button" id="brkInaOk" style="background:#16171B">Entendido (15 min)</button></div>' : "") + solos.map((m => '<div class="brk-f"><span><b>' + esc(m.n) + "</b> no marcó su break obligatorio (era a las " + esc(m.breakHora) + "). No hay supervisor de turno según el horario: tiene la página bloqueada hasta que él mismo marque que sale a break.</span></div>")).join("");
+  caja.innerHTML = (xs.length ? "<b>⚠ Break obligatorio del turno de la noche</b>" : "") + inaTxt + xs.map(((m, i) => '<div class="brk-f"><span>' + (m.bloq === "falta" ? "<b>" + esc(m.n) + "</b> no marcó su break (era a las " + esc(m.breakHora) + "). Tiene la página bloqueada desde las " + esc(m.bloqDesde) + "." : "<b>" + esc(m.n) + "</b> está en break desde las " + esc(m.desde || m.bloqDesde) + " (lleva " + (m.min || 0) + " min). Su página sigue bloqueada hasta que marques que volvió.") + '</span><button type="button" data-brk="' + i + '"' + (S.ocupado ? " disabled" : "") + ">" + (S.ocupado === m.n ? "Guardando…" : m.bloq === "falta" ? "Marcar que salió a break" : "Marcar que volvió") + "</button></div>")).join("") + (S.err ? '<div class="brk-e">' + esc(S.err) + "</div>" : "");
+  const io = document.getElementById("brkInaOk");
+  if (io) io.onclick = () => {
+   S.calladoI = fzI;
+   S.hastaI = Date.now() + 15 * 6e4;
+   ver();
+  };
   caja.querySelectorAll("[data-brk]").forEach((b => b.onclick = () => {
    const m = xs[Number(b.dataset.brk)];
    S.ocupado = m.n;
@@ -6156,6 +6193,93 @@ function monBreakBloqueo() {
   try {
    pedir();
    ver();
+  } catch (e) {}
+ }), 15e3);
+})();
+
+/***************** INACTIVIDAD DEL MONITOR: aviso en la mitad de la pantalla y registro *****************/
+(function() {
+ const I = {
+  ult: Date.now(),
+  desde: 0,
+  ocupado: false,
+  err: "",
+  min: 30
+ };
+ const toca = () => {
+  if (!document.getElementById("inactDlg")) I.ult = Date.now();
+ };
+ [ "mousemove", "mousedown", "keydown", "wheel", "touchstart", "scroll" ].forEach((ev => window.addEventListener(ev, toca, {
+  passive: true,
+  capture: true
+ })));
+ const enTurno = () => {
+  if (typeof ROL === "undefined" || ROL !== "mon" || typeof MON === "undefined" || !MON.nombre || !MON.clave || window.ES_PRIME === false) return false;
+  if (typeof monEsSup === "function" && monEsSup()) return false;
+  const t = MON.turno;
+  return !!(t && t.ini && t.ent && !t.sal && !t.enBreak && !t.enLargo && !t.bloq);
+ };
+ const pintar = () => {
+  let dl = document.getElementById("inactDlg");
+  if (!dl) {
+   dl = document.createElement("div");
+   dl.id = "inactDlg";
+   dl.setAttribute("role", "alertdialog");
+   dl.setAttribute("aria-modal", "true");
+   document.body.appendChild(dl);
+   const hm = new Date(I.desde).toLocaleTimeString("es-CO", {
+    hour: "2-digit",
+    minute: "2-digit"
+   });
+   dl.innerHTML = '<div class="brk-c"><div class="brk-i">⏱</div><h3>Llevas mucho tiempo sin actividad</h3><p>No has usado la página desde las <b>' + esc(hm) + '</b>: van <b id="inactMin"></b>.</p><p>Escribe qué estabas haciendo y toca «Sigo aquí». Queda registrado y lo ve supervisión.</p><textarea id="inactTxt" rows="3" maxlength="300" placeholder="Ejemplo: estaba revisando chats de DANIEL 45 en la plataforma"></textarea><br><button type="button" id="inactOk">Sigo aquí</button><div class="brk-e" id="inactEr"></div></div>';
+   document.getElementById("inactOk").onclick = () => {
+    const txt = document.getElementById("inactTxt").value.trim(), er = document.getElementById("inactEr"), bt = document.getElementById("inactOk");
+    if (txt.length < 5) {
+     er.textContent = "Escribe qué estabas haciendo.";
+     return;
+    }
+    bt.disabled = true;
+    bt.textContent = "Guardando…";
+    er.textContent = "";
+    mmRun("registrarInactividad", [ MON.clave, MON.nombre, I.desde, txt ], (r => {
+     if (r && r.ok) {
+      dl.remove();
+      I.ult = Date.now();
+      I.desde = 0;
+      return;
+     }
+     bt.disabled = false;
+     bt.textContent = "Sigo aquí";
+     er.textContent = r && r.error || "No se pudo guardar; intenta de nuevo.";
+    }));
+   };
+   try {
+    document.getElementById("inactTxt").focus();
+   } catch (e) {}
+  }
+  const m = document.getElementById("inactMin");
+  if (m) m.textContent = mmHoras(Math.max(1, Math.round((Date.now() - I.desde) / 6e4)));
+ };
+ const st = document.createElement("style");
+ st.textContent = "#inactDlg{position:fixed;inset:0;z-index:2147482000;background:rgba(10,10,12,.86);display:flex;align-items:center;justify-content:center;padding:18px}#inactDlg .brk-c{background:#fff;color:#16171B;border:3px solid #C9A227;border-radius:22px;max-width:560px;width:100%;padding:26px 30px;text-align:center;font-size:16px;line-height:1.55;box-shadow:0 24px 64px rgba(0,0,0,.6)}#inactDlg .brk-i{font-size:42px;line-height:1}#inactDlg h3{margin:8px 0 10px;font-size:23px}#inactDlg p{margin:8px 0}#inactDlg textarea{width:100%;box-sizing:border-box;margin-top:8px;padding:10px 12px;border:1px solid #999;border-radius:12px;font:inherit;font-size:15px;background:#fff;color:#16171B;resize:vertical}#inactDlg button{border:0;background:#16171B;color:#fff;border-radius:999px;padding:12px 34px;font-size:16px;font-weight:700;cursor:pointer;margin-top:12px}#inactDlg button[disabled]{opacity:.6}#inactDlg .brk-e{color:#B3312A;font-size:13.5px;min-height:18px;margin-top:8px}";
+ document.head.appendChild(st);
+ window.inactProbar = ms => {
+  I.ult = Date.now() - ms;
+ };
+ setInterval((() => {
+  try {
+   const dl = document.getElementById("inactDlg");
+   if (!enTurno()) {
+    if (dl && !I.ocupado) dl.remove();
+    I.ult = Date.now();
+    I.desde = 0;
+    return;
+   }
+   if (dl) return pintar();
+   if (Date.now() - I.ult >= I.min * 6e4) {
+    I.desde = I.ult;
+    pintar();
+   }
   } catch (e) {}
  }), 15e3);
 })();
@@ -19915,4 +20039,4 @@ const AV = {
 })();</script>
 </body>
 </html>
-<!-- var HUELLA = '64330a90ed56' -->
+<!-- var HUELLA = '2e3969484417' -->
