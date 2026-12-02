@@ -40,7 +40,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycbwPNWI_lbA2wCkYpPwyY8a
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "5be938f687f9";
+ var HUELLA = "6c4f8ec0a46c";
  function revisarVersion() {
   if (document.getElementById("avisoVersion")) return;
   fetch(location.pathname + "?huella=" + Date.now(), {
@@ -5868,6 +5868,9 @@ function sgMmRender() {
    if (d.ok) {
     MMA.plan.asig = d.asig;
     MMA.plan.leido = d.leido || {};
+    try {
+     window.mmRecordatorioAsig(d.asig);
+    } catch (e) {}
     MMA.msg = "Guardado: " + MMA.ed.n + (todas ? ", todas las semanas del mes." : ".");
     MMA.ed = null;
     MMA.est = null;
@@ -6005,6 +6008,109 @@ let mmAvisoVer = () => {};
   try {
    mmCargarEstado();
    mmAvisoVer();
+  } catch (e) {}
+ }), 3e4);
+})();
+
+// Recordatorio para quien hace la asignación: de viernes a domingo, si a algún monitor le falta la asignación de la semana que viene
+(function() {
+ const R = {
+  d: null,
+  t: 0,
+  pidiendo: false,
+  hasta: 0
+ };
+ const caja = document.createElement("div");
+ caja.id = "avisoMmAsig";
+ caja.hidden = true;
+ caja.setAttribute("role", "alert");
+ document.body.appendChild(caja);
+ const st = document.createElement("style");
+ st.textContent = "#avisoMmAsig{position:fixed;right:16px;bottom:14px;z-index:58;width:min(400px,calc(100% - 32px));background:#fff;color:#16171B;border:2px solid #C9A227;border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.35);padding:12px 14px;font-size:13.5px;line-height:1.45}#avisoMmAsig[hidden]{display:none}#avisoMmAsig .mm-bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}#avisoMmAsig button{border:1px solid #16171B;background:#16171B;color:#fff;border-radius:999px;padding:5px 14px;font-size:13px;cursor:pointer}#avisoMmAsig button.mm-g{background:transparent;color:#16171B}";
+ document.head.appendChild(st);
+ const diaSem = () => {
+  try {
+   return [ "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" ].indexOf(new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Bogota",
+    weekday: "short"
+   }).format(new Date));
+  } catch (e) {
+   return (new Date).getDay();
+  }
+ };
+ const ver = () => {
+  const d = R.d, dia = diaSem();
+  if (!d || !d.ok || !d.edita || [ 5, 6, 0 ].indexOf(dia) < 0 || Date.now() < R.hasta || typeof ROL === "undefined" || ROL !== "sup") {
+   caja.hidden = true;
+   return;
+  }
+  const sig = ymdMas(d.lunesHoy, 7), faltan = (d.monitores || []).filter((m => !((d.asig || {})[sig + "|" + nrm(m)] || []).length));
+  if (!faltan.length) {
+   caja.hidden = true;
+   return;
+  }
+  const dm = f => f.slice(8) + "/" + f.slice(5, 7), todos = faltan.length === d.monitores.length;
+  caja.hidden = false;
+  caja.innerHTML = "<b>Falta la asignación de multimedia de la semana que viene</b> (" + dm(sig) + " al " + dm(ymdMas(sig, 6)) + ").<br>" + (todos ? "Ningún monitor tiene perfiles asignados para esa semana." : "Sin perfiles asignados: <b>" + faltan.map(esc).join(", ") + "</b>.") + '<div class="mm-bt"><button type="button" id="mmAsIr">Ir a asignar</button><button type="button" class="mm-g" id="mmAsLuego">Más tarde (1 hora)</button></div>';
+  document.getElementById("mmAsLuego").onclick = () => {
+   R.hasta = Date.now() + 36e5;
+   caja.hidden = true;
+  };
+  document.getElementById("mmAsIr").onclick = () => {
+   R.hasta = Date.now() + 10 * 6e4;
+   R.t = 0;
+   caja.hidden = true;
+   try {
+    SEGMON.tab = "mm";
+    localStorage.setItem("sg_tab", "mm");
+   } catch (e) {}
+   try {
+    MMA.plan = null;
+    MMA.ed = null;
+    MMA.msg = "";
+    MMA.mes = sig.slice(0, 7);
+   } catch (e) {}
+   try {
+    if (typeof verVista === "function") verVista("segmon");
+   } catch (e) {}
+   try {
+    sgResumen();
+   } catch (e) {}
+   setTimeout((() => {
+    const p = document.getElementById("segMm");
+    if (p && p.scrollIntoView) p.scrollIntoView({
+     block: "start",
+     behavior: "smooth"
+    });
+   }), 600);
+  };
+ };
+ const pedir = () => {
+  if (R.pidiendo || Date.now() - R.t < 10 * 6e4 || [ 5, 6, 0 ].indexOf(diaSem()) < 0) return;
+  if (typeof ROL === "undefined" || ROL !== "sup" || typeof clave === "undefined" || !clave || window.ES_PRIME === false) return;
+  if (typeof supNombre !== "string" || nrm(supNombre).indexOf("LUIZZANA") !== 0) return;
+  R.pidiendo = true;
+  mmRun("multimediaPlan", [ clave, supNombre, "" ], (d => {
+   R.pidiendo = false;
+   R.t = Date.now();
+   if (d && d.ok) R.d = d;
+   ver();
+  }));
+ };
+ window.mmRecordatorioVer = () => {
+  R.t = 0;
+  R.hasta = 0;
+  pedir();
+ };
+ // al guardar una asignación, el recordatorio se vuelve a revisar con lo recién guardado
+ window.mmRecordatorioAsig = asig => {
+  if (R.d) R.d.asig = asig;
+  ver();
+ };
+ setInterval((() => {
+  try {
+   pedir();
+   ver();
   } catch (e) {}
  }), 3e4);
 })();
@@ -19643,4 +19749,4 @@ const AV = {
 })();</script>
 </body>
 </html>
-<!-- var HUELLA = '5be938f687f9' -->
+<!-- var HUELLA = '6c4f8ec0a46c' -->
