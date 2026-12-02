@@ -24,7 +24,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycby3GwgzMEi7DcXUkfCtX9J
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "09c6a8dddc27";
+ var HUELLA = "e01e8f9171e8";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -1248,7 +1248,230 @@ function sumaPeriodo(f) {
 }
 
 /* ================== Render ================== */
+/***************** QUE LA PÁGINA NO SE DEVUELVA ARRIBA CUANDO SE ACTUALIZA SOLA *****************/
+// Cuando una sección se vuelve a cargar («Cargando…»), la página se acorta un momento y el navegador sube a la persona; al
+// terminar de cargar quedaba arriba, perdida. Aquí se detecta ese caso (la posición bajó porque la página se acortó, sin que la
+// persona tocara nada) y, en cuanto la página vuelve a tener su tamaño, se la deja donde iba.
+(function() {
+ // ---- 1) La página completa ----
+ let yPrev = window.scrollY, hPrev = document.documentElement.scrollHeight, pend = null, tSube = 0, tMut = 0, prog = false;
+ const pos = new Map;
+ const sube = () => {
+  tSube = Date.now();
+ };
+ // Solo cuenta como «la persona subió» lo que de verdad puede subir: rueda hacia arriba, dedo, teclado o arrastrar la barra.
+ // Bajar con la rueda NO cuenta: así, si la actualización llega justo mientras va bajando, igual se le respeta dónde iba.
+ window.addEventListener("wheel", (e => {
+  if (e.deltaY < 0 || e.deltaX < 0) {
+   sube();
+   pend = null;
+  }
+ }), {
+  passive: true,
+  capture: true
+ });
+ [ "touchmove", "keydown", "mousedown" ].forEach((ev => window.addEventListener(ev, sube, {
+  passive: true,
+  capture: true
+ })));
+ window.addEventListener("mousemove", (e => {
+  if (e.buttons & 1) sube();
+ }), {
+  passive: true,
+  capture: true
+ });
+ // Si la persona hace clic, cambia un filtro o escribe, lo que venga después es otra lista: empieza donde deba empezar.
+ [ "click", "change", "input" ].forEach((ev => window.addEventListener(ev, (e => {
+  pend = null;
+  pos.forEach(((p, k) => {
+   if (!(p.el && e.target && p.el.contains && p.el.contains(e.target))) pos.delete(k);
+  }));
+ }), {
+  passive: true,
+  capture: true
+ })));
+ const volver = () => {
+  if (!pend) return;
+  if (Date.now() - pend.t > 2e4) {
+   pend = null;
+   return;
+  }
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  if (max >= pend.y - 4) {
+   const y = pend.y;
+   pend = null;
+   if (Math.abs(window.scrollY - y) > 4) window.scrollTo(window.scrollX, y);
+   yPrev = window.scrollY;
+   hPrev = document.documentElement.scrollHeight;
+  }
+ };
+ window.addEventListener("scroll", (() => {
+  const y = window.scrollY, h = document.documentElement.scrollHeight, subio = Date.now() - tSube < 800;
+  if (!subio && !pend && y < yPrev - 60 && h < hPrev - 60) pend = {
+   y: yPrev,
+   t: Date.now()
+  };
+  if (!pend) {
+   yPrev = y;
+   hPrev = h;
+  }
+ }), {
+  passive: true
+ });
+ try {
+  if (window.ResizeObserver) new ResizeObserver(volver).observe(document.body);
+ } catch (e) {}
+ setInterval((() => {
+  if (pend) return volver();
+  const h = document.documentElement.scrollHeight;
+  if (h > hPrev || window.scrollY === yPrev) hPrev = h;
+ }), 400);
+ // ---- 2) Las listas que tienen su propia barra (por dentro) ----
+ // Cuando la lista se vuelve a dibujar sola, su barra volvía al principio. Aquí se recuerda por dónde iba cada una y se deja igual.
+ const llave = e => {
+  const p = [];
+  let x = e;
+  while (x && x !== document.body && !x.id) {
+   const pa = x.parentNode;
+   if (!pa || !pa.children) return "";
+   p.unshift(x.tagName + ":" + Array.prototype.indexOf.call(pa.children, x));
+   x = pa;
+  }
+  return (x && x.id ? "#" + x.id : "body") + ">" + p.join(">");
+ };
+ const buscar = k => {
+  const i = k.indexOf(">"), raiz = k.slice(0, i), resto = k.slice(i + 1);
+  let x = raiz === "body" ? document.body : document.getElementById(raiz.slice(1));
+  if (!x) return null;
+  if (!resto) return x;
+  const ps = resto.split(">");
+  for (let j = 0; j < ps.length; j++) {
+   const q = ps[j].split(":");
+   x = x.children[Number(q[1])];
+   if (!x || x.tagName !== q[0]) return null;
+  }
+  return x;
+ };
+ document.addEventListener("scroll", (ev => {
+  const e = ev.target;
+  if (!e || e.nodeType !== 1 || e === document.documentElement || e === document.body) return;
+  const k = llave(e);
+  if (!k) return;
+  const a = pos.get(k), ahora = Date.now();
+  // se devolvió sola porque le cambiaron el contenido (no porque la persona subiera): no se toma como la posición nueva
+  if (a && ahora - tMut < 500 && ahora - tSube > 800 && (e.scrollTop < a.top - 4 || e.scrollLeft < a.left - 4)) return;
+  pos.delete(k);
+  pos.set(k, {
+   top: e.scrollTop,
+   left: e.scrollLeft,
+   el: e,
+   t: 0
+  });
+  if (pos.size > 40) pos.delete(pos.keys().next().value);
+ }), {
+  passive: true,
+  capture: true
+ });
+ const restaurar = () => {
+  prog = false;
+  if (Date.now() - tSube < 800) return;
+  pos.forEach(((p, k) => {
+   if (p.top < 5 && p.left < 5) return;
+   const e = p.el && p.el.isConnected ? p.el : buscar(k);
+   const falta = !e || e.scrollTop < p.top - 4 || e.scrollLeft < p.left - 4;
+   if (!falta) {
+    p.el = e;
+    p.t = 0;
+    return;
+   }
+   if (!p.t) p.t = Date.now();
+   if (Date.now() - p.t > 2e4) return pos.delete(k);
+   if (!e) return;
+   if (e.scrollHeight - e.clientHeight >= p.top - 4 && e.scrollWidth - e.clientWidth >= p.left - 4) {
+    p.el = e;
+    p.t = 0;
+    if (e.scrollTop < p.top - 4) e.scrollTop = p.top;
+    if (e.scrollLeft < p.left - 4) e.scrollLeft = p.left;
+   }
+  }));
+ };
+ const arrancar = () => {
+  try {
+   new MutationObserver((() => {
+    tMut = Date.now();
+    if (!pos.size || prog) return;
+    prog = true;
+    requestAnimationFrame(restaurar);
+   })).observe(document.body, {
+    childList: true,
+    subtree: true
+   });
+  } catch (e) {}
+ };
+ if (document.body) arrancar(); else document.addEventListener("DOMContentLoaded", arrancar);
+})();
+
+// La página se actualiza sola cada minuto. Antes, al redibujar, se devolvía arriba y las listas con barra propia volvían al
+// principio: ahora se guarda dónde iba la persona (la página, cada lista con barra y lo que tenía desplegado) y se deja igual.
 function render() {
+ const app = document.getElementById("app");
+ if (!app || !app.dataset.listo) return renderTodo();
+ const ruta = e => {
+  const r = [];
+  while (e && e !== app) {
+   const p = e.parentNode;
+   if (!p) return null;
+   r.push(Array.prototype.indexOf.call(p.children, e));
+   e = p;
+  }
+  return e === app ? r.reverse() : null;
+ };
+ const buscar = r => {
+  let e = app;
+  for (let i = 0; i < r.length && e; i++) e = e.children[r[i]];
+  return e || null;
+ };
+ const y = window.scrollY, x = window.scrollX, barras = [], abiertos = [];
+ try {
+  app.querySelectorAll("*").forEach((e => {
+   if (e.scrollTop > 0 || e.scrollLeft > 0) {
+    const r = e.id ? null : ruta(e);
+    if (e.id || r) barras.push([ e.id, r, e.scrollTop, e.scrollLeft ]);
+   }
+  }));
+  app.querySelectorAll("details").forEach((d => {
+   const r = d.id ? null : ruta(d);
+   if (d.id || r) abiertos.push([ d.id, r, d.open, (d.querySelector("summary") || d).textContent.replace(/[\d.,]+/g, "").trim().slice(0, 60) ]);
+  }));
+ } catch (e) {}
+ const alto = app.style.minHeight;
+ app.style.minHeight = app.offsetHeight + "px";      // para que la página no se «encoja» mientras se redibuja
+ try {
+  renderTodo();
+ } finally {
+  const volver = () => {
+   try {
+    abiertos.forEach((a => {
+     const d = a[0] ? document.getElementById(a[0]) : buscar(a[1]);
+     if (d && d.tagName === "DETAILS" && d.open !== a[2] && (d.querySelector("summary") || d).textContent.replace(/[\d.,]+/g, "").trim().slice(0, 60) === a[3]) d.open = a[2];
+    }));
+    barras.forEach((bq => {
+     const e = bq[0] ? document.getElementById(bq[0]) : buscar(bq[1]);
+     if (!e) return;
+     if (Math.abs(e.scrollTop - bq[2]) > 2) e.scrollTop = bq[2];
+     if (Math.abs(e.scrollLeft - bq[3]) > 2) e.scrollLeft = bq[3];
+    }));
+    if (Math.abs(window.scrollY - y) > 2 || Math.abs(window.scrollX - x) > 2) window.scrollTo(x, y);
+   } catch (e) {}
+  };
+  volver();
+  app.style.minHeight = alto;
+  volver();
+  if (!render.forzarArriba) requestAnimationFrame(volver);
+ }
+}
+
+function renderTodo() {
  const app = document.getElementById("app");
  if (!app.dataset.listo) {
   app.innerHTML = plantilla();
@@ -10605,7 +10828,12 @@ function verVista(v) {
      renderNovedades.forzar = false;
     }
    }
-   render();
+   render.forzarArriba = true;      // al cambiar de sección sí se empieza arriba
+   try {
+    render();
+   } finally {
+    render.forzarArriba = false;
+   }
   } else cargar(false);
  } else if (v === "pts") ptAbrirOp(); else if (v === "clirk") amlCliTopPintar(); else if (v === "climis") amlMisCargar(false); else if (v === "ntop") ntOpAbrir(); else if (v === "ptsgen") ptAbrirGen(); else if (v === "mon") monAbrir(); else if (v === "hor") horAbrir(); else if (v === "aud") {
   if (window.audAbrirSup) audAbrirSup();
@@ -20048,4 +20276,4 @@ const AV = {
 })();</script>
 </body>
 </html>
-<!-- var HUELLA = '09c6a8dddc27' -->
+<!-- var HUELLA = 'e01e8f9171e8' -->
