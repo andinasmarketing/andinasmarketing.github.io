@@ -24,7 +24,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycbz2wbmC08tGISs2V011Vr0
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "48196513b2fb";
+ var HUELLA = "8a894830d0c1";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -13037,7 +13037,8 @@ function ptMesSwitch(est, d, S, recargar) {
  let w = est.parentNode.querySelector(".pt-mesw");
  const cap = m => String(m || "").charAt(0) + String(m || "").slice(1).toLowerCase();
  const act = d.anterior ? d.mesAct : d.mes, ant = d.anterior ? d.mes : d.mesAnt;
- if (!ant || !act) {
+ const LM = Array.isArray(d.meses) && d.meses.length > 1 ? d.meses : null;
+ if (!LM && (!ant || !act)) {
   if (w) w.remove();
   return;
  }
@@ -13048,11 +13049,31 @@ function ptMesSwitch(est, d, S, recargar) {
   w.setAttribute("aria-label", "Mes");
   est.insertAdjacentElement("afterend", w);
  }
+ if (!document.getElementById("ptMesSelCss")) {
+  const st2 = document.createElement("style");
+  st2.id = "ptMesSelCss";
+  st2.textContent = ".pt-mesw label{display:flex;align-items:center;gap:8px}.pt-mesw select{font:inherit;font-weight:700;font-size:13px;border:1px solid var(--line);background:var(--surface,#fff);color:var(--ink);border-radius:10px;padding:7px 12px;min-width:210px;cursor:pointer}.pt-mesw select:focus-visible{outline:2px solid var(--gold,#C9A227);outline-offset:2px}";
+  document.head.appendChild(st2);
+ }
+ // Selector de mes (como en PRIME): se puede ver cualquier mes que ya tenga archivo de puntos, no solo el anterior.
+ if (LM) {
+  w.innerHTML = '<label><span>Ver el mes:</span><select aria-label="Mes que quieres ver">' + LM.slice().reverse().map((x => '<option value="' + (x.act ? "" : "k" + x.k) + '"' + (x.ver ? " selected" : "") + ">" + esc(cap(x.mes)) + (x.act ? " · mes actual" : " (cerrado)") + "</option>")).join("") + "</select></label>";
+  const sel = w.querySelector("select");
+  sel.onchange = () => {
+   S.mesSel = sel.value;
+   S.mesAnt = !!sel.value;
+   sel.disabled = true;
+   est.textContent = "Cargando " + sel.options[sel.selectedIndex].textContent.replace(/ \(cerrado\)| · mes actual/, "").toLowerCase() + "…";
+   recargar();
+  };
+  return;
+ }
  w.innerHTML = '<span>Ver el mes:</span><button type="button" data-m="act" aria-pressed="' + !d.anterior + '">' + cap(act) + '</button><button type="button" data-m="ant" aria-pressed="' + !!d.anterior + '">' + cap(ant) + " (cerrado)</button>";
  w.querySelectorAll("button").forEach((b => b.onclick = () => {
   const q = b.dataset.m === "ant";
   if (q === !!S.mesAnt) return;
   S.mesAnt = q;
+  S.mesSel = "";
   w.querySelectorAll("button").forEach((x => {
    x.disabled = true;
   }));
@@ -13110,7 +13131,7 @@ function ptCargarOp(forzar) {
  if (esApps) google.script.run.withSuccessHandler(ok).withFailureHandler((e => ok(JSON.stringify({
   ok: false,
   error: e && e.message ? e.message : String(e)
- })))).obtenerPuntos(PT.grupo, forzar === true, PT.op, PT.pin || (PT.op && window.claveSup ? window.claveSup() : ""), PT.mesAnt ? "ant" : ""); else setTimeout((() => {
+ })))).obtenerPuntos(PT.grupo, forzar === true, PT.op, PT.pin || (PT.op && window.claveSup ? window.claveSup() : ""), PT.mesSel || (PT.mesAnt ? "ant" : "")); else setTimeout((() => {
   const D = ptDemo();
   D.grupos = D.grupos.filter((g => g.meta > 0));
   delete D.turno;
@@ -13801,7 +13822,7 @@ function ptCargarGen(forzar) {
  if (esApps) google.script.run.withSuccessHandler(ok).withFailureHandler((e => ok(JSON.stringify({
   ok: false,
   error: e && e.message ? e.message : String(e)
- })))).obtenerPuntosGeneral(clave, !!forzar, window.supNombre && window.supNombre() || "", PG.mesAnt ? "ant" : ""); else setTimeout((() => ok(JSON.stringify(ptDemo()))), 120);
+ })))).obtenerPuntosGeneral(clave, !!forzar, window.supNombre && window.supNombre() || "", PG.mesSel || (PG.mesAnt ? "ant" : "")); else setTimeout((() => ok(JSON.stringify(ptDemo()))), 120);
 }
 
 function ptFiltrosGen() {
@@ -20261,4 +20282,4 @@ const AV = {
 })();</script>
 </body>
 </html>
-<!-- var HUELLA = '48196513b2fb' -->
+<!-- var HUELLA = '8a894830d0c1' -->
