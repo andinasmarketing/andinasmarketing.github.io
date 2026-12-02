@@ -24,7 +24,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycbz2wbmC08tGISs2V011Vr0
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "e02381abb5e8";
+ var HUELLA = "b0f10d2cabbb";
  function revisarVersion() {
   if (document.getElementById("avisoVersion")) return;
   fetch(location.pathname + "?huella=" + Date.now(), {
@@ -5694,13 +5694,15 @@ function mmRun(fn, args, listo) {
   } catch (e) {
    d = null;
   }
-  listo(d || {
+  d = d || {
    ok: false,
    error: "No se pudo leer la respuesta."
-  });
+  };
+  if (d.ok === false && /No se puede usar/.test(d.error || "")) d.error = "Todavía no está activo: falta pegar en Apps Script el archivo «2 - Registro de IDs» nuevo y hacer «Implementar → Nueva versión».";
+  listo(d);
  })).withFailureHandler((e => listo({
   ok: false,
-  error: e && e.message || "No se pudo conectar."
+  error: /No se puede usar/.test(e && e.message || "") ? "Todavía no está activo: falta pegar en Apps Script el archivo «2 - Registro de IDs» nuevo y hacer «Implementar → Nueva versión»." : e && e.message || "No se pudo conectar."
  })));
  r[fn](...args);
 }
@@ -19511,4 +19513,4 @@ const AV = {
 })();</script>
 </body>
 </html>
-<!-- var HUELLA = 'e02381abb5e8' -->
+<!-- var HUELLA = 'b0f10d2cabbb' -->
