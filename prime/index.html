@@ -40,7 +40,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycbwPNWI_lbA2wCkYpPwyY8a
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "c9705605716c";
+ var HUELLA = "ac7334587ac0";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -977,6 +977,7 @@ function recibir(texto) {
  DATA = preparar(d);
  DATA.avisos = d.avisos || null;
  DATA.bonos = d.bonos || [];
+ DATA.rota = d.rota || {};
  DATA.alertasPerfil = (d.alertasPerfil || []).map((r => ({
   m: r[0],
   d: r[1],
@@ -2638,6 +2639,13 @@ function descargarCsv() {
 
 /* ---------- Bono por jornada ---------- */
 function calcularBono() {
+ const rotaJ = (mes, nombre) => {
+  const nk0 = x => String(x).toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
+  const R = DATA.rota || {}, n0 = nk0(nombre), k = Object.keys(R).filter(x => nk0(x) === n0)[0];
+  if (!k || String(mes) < R[k].desde) return -1;
+  const a = String(mes).split("-"), b = R[k].desde.split("-"), n = (Number(a[0]) - Number(b[0])) * 12 + Number(a[1]) - Number(b[1]);
+  return [ "MAÑANA", "TARDE", "NOCHE" ].indexOf(R[k].orden[n % R[k].orden.length]);
+ };
  const porJ = [ {}, {}, {} ];
  const nk = o => String(o).toUpperCase().replace(/\s+/g, " ").trim();
  const jorOp = {}, cuenta = {};
@@ -2676,7 +2684,8 @@ function calcularBono() {
   if (F.grupo && f.g !== F.grupo) return;
   const k = nk(f.o);
   const jo = jorOp[f.m + "|" + k];
-  const M = porJ[jo ? jo.ji : f.ji];
+  const rj = rotaJ(f.m, f.o);
+  const M = porJ[rj >= 0 ? rj : jo ? jo.ji : f.ji];
   if (!M[k]) M[k] = {
    nombre: f.o,
    total: 0,
@@ -20298,4 +20307,4 @@ const AV = {
 })();</script>
 </body>
 </html>
-<!-- var HUELLA = 'c9705605716c' -->
+<!-- var HUELLA = 'ac7334587ac0' -->
