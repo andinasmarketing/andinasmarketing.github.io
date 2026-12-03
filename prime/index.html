@@ -40,7 +40,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycbwPNWI_lbA2wCkYpPwyY8a
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "ac7334587ac0";
+ var HUELLA = "b8dd4ace36eb";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -655,8 +655,22 @@ function supPausasPintar() {
  bar.innerHTML = L.map((m => {
   const n1 = esc(titulo(m.n));
   if (m.alerta === "sinact") return '<div class="spb-it"><div><b>🕵️ ' + n1 + " marcó que volvió del break a las " + esc(typeof hora12M === "function" ? hora12M(m.volvio) : m.volvio) + " y lleva " + m.sinAct + " min sin ninguna actividad</b><span>Puede que siga en break. Con eso su break va en " + m.breakReal + " min (máximo " + lim + "). Si se confirma, queda en su historial de asistencia.</span></div></div>";
-  return m.enBreak ? '<div class="spb-it"><div><b>⏰ ' + n1 + " lleva " + m.min + " min en break (máximo " + lim + ")</b><span>Salió a las " + esc(m.desde) + '. Si ya volvió y no lo marcó, márcalo tú.</span></div><button type="button" class="btn" data-spb="Break fin" data-m="' + esc(m.n) + '">Marcar que volvió</button></div>' : '<div class="spb-it"><div><b>☕ A ' + n1 + " le toca el break (" + esc(typeof hora12M === "function" ? hora12M(m.breakHora) : m.breakHora) + ') y no lo ha marcado</b><span>El break es obligatorio. Si ya salió, márcalo tú: queda a tu nombre.</span></div><button type="button" class="btn" data-spb="Break inicio" data-m="' + esc(m.n) + '">Marcar su break</button></div>';
+  return m.enBreak ? '<div class="spb-it"><div><b>⏰ ' + n1 + " lleva " + m.min + " min en break (máximo " + lim + ")</b><span>Salió a las " + esc(m.desde) + '. Si ya volvió y no lo marcó, márcalo tú.</span></div><button type="button" class="btn" data-spb="Break fin" data-m="' + esc(m.n) + '">Marcar que volvió</button></div>' : '<div class="spb-it"><div><b>☕ A ' + n1 + " le toca el break (" + esc(typeof hora12M === "function" ? hora12M(m.breakHora) : m.breakHora) + ') y no lo ha marcado</b><span>El break es obligatorio. Si sale ahora, márcalo. Si ya lo tomó antes, indica a qué hora: no se marca en otra hora.</span></div><button type="button" class="btn" data-spb="Break inicio" data-m="' + esc(m.n) + '">Sale a break ahora</button><button type="button" class="btn" data-spbh="1" data-m="' + esc(m.n) + '">Ya lo tomó: indicar hora</button></div>';
  })).join("");
+ bar.querySelectorAll("[data-spbh]").forEach((b => b.onclick = () => supHorasBreak(b.dataset.m, (d, h, fin) => {
+  if (!esApps) return fin(false, "Esto solo funciona en la página publicada.");
+  google.script.run.withFailureHandler((e => fin(false, e && e.message))).withSuccessHandler((t => {
+   let r = null;
+   try {
+    r = typeof t === "string" ? JSON.parse(t) : t;
+   } catch (e) {}
+   if (!r || !r.ok) return fin(false, r && r.error);
+   fin(true);
+   if (window.toast) toast("Listo: quedó el break de " + titulo(b.dataset.m) + " de " + d + " a " + h + ".");
+   SUPP.t = 0;
+   supPausasCargar();
+  })).pausaMonitorSup(clave, supNombre || "", b.dataset.m, "Break horas", d, h);
+ })));
  bar.querySelectorAll("[data-spb]").forEach((b => b.onclick = () => {
   b.disabled = true;
   b.textContent = "Guardando…";
@@ -5939,6 +5953,34 @@ const MMA = {
  guardando: false
 };
 
+function supHorasBreak(nombre, enviar) {
+ const w = document.createElement("div");
+ w.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px";
+ w.innerHTML = '<div role="dialog" aria-modal="true" style="background:#fff;color:#16171B;border-radius:12px;padding:18px;max-width:380px;width:100%;font:14px Arial,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.4)"><b style="font-size:15px">¿A qué hora tomó el break ' + esc(titulo(nombre)) + '?</b><p style="margin:8px 0;color:#444">Escribe la hora real en que salió y en que volvió. Queda guardado con esas horas y con la hora en que tú lo registras.</p><div style="display:flex;gap:12px;margin:10px 0"><label style="flex:1">Salió<br><input type="time" id="shbD" style="width:100%;box-sizing:border-box;padding:7px;font-size:16px;color:#16171B;background:#fff;border:1px solid #bbb;border-radius:6px"></label><label style="flex:1">Volvió<br><input type="time" id="shbH" style="width:100%;box-sizing:border-box;padding:7px;font-size:16px;color:#16171B;background:#fff;border:1px solid #bbb;border-radius:6px"></label></div><div id="shbE" style="color:#B3261E;min-height:18px;margin-bottom:8px"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" id="shbN" class="btn" style="background:#eee;color:#16171B">Cancelar</button><button type="button" id="shbS" class="btn">Guardar</button></div></div>';
+ document.body.appendChild(w);
+ const e = w.querySelector("#shbE"), s = w.querySelector("#shbS");
+ w.querySelector("#shbN").onclick = () => w.remove();
+ s.onclick = () => {
+  const d = w.querySelector("#shbD").value, h = w.querySelector("#shbH").value;
+  if (!d || !h) {
+   e.textContent = "Escribe las dos horas.";
+   return;
+  }
+  s.disabled = true;
+  s.textContent = "Guardando…";
+  e.textContent = "";
+  enviar(d, h, (ok, msg) => {
+   if (ok) {
+    w.remove();
+    return;
+   }
+   s.disabled = false;
+   s.textContent = "Guardar";
+   e.textContent = msg || "No se pudo guardar.";
+  });
+ };
+}
+
 function mmRun(fn, args, listo) {
  if (!esApps) return listo({
   ok: false,
@@ -6414,13 +6456,24 @@ function monBreakBloqueo() {
   }
   caja.hidden = false;
   const inaTxt = (ina.length ? '<div class="brk-f"><span><b>⏱ Sin actividad en la página:</b> ' + ina.map((m => "<b>" + esc(m.n) + "</b> lleva " + mmHoras(m.inactMin))).join(" · ") + '.</span><button type="button" id="brkInaOk" style="background:#16171B">Entendido (15 min)</button></div>' : "") + solos.map((m => '<div class="brk-f"><span><b>' + esc(m.n) + "</b> no marcó su break obligatorio (era a las " + esc(m.breakHora) + "). No hay supervisor de turno según el horario: tiene la página bloqueada hasta que él mismo marque que sale a break.</span></div>")).join("");
-  caja.innerHTML = (xs.length ? "<b>⚠ Break obligatorio del turno de la noche</b>" : "") + inaTxt + xs.map(((m, i) => '<div class="brk-f"><span>' + (m.bloq === "falta" ? "<b>" + esc(m.n) + "</b> no marcó su break (era a las " + esc(m.breakHora) + "). Tiene la página bloqueada desde las " + esc(m.bloqDesde) + "." : "<b>" + esc(m.n) + "</b> está en break desde las " + esc(m.desde || m.bloqDesde) + " (lleva " + (m.min || 0) + " min). Su página sigue bloqueada hasta que marques que volvió.") + '</span><button type="button" data-brk="' + i + '"' + (S.ocupado ? " disabled" : "") + ">" + (S.ocupado === m.n ? "Guardando…" : m.bloq === "falta" ? "Marcar que salió a break" : "Marcar que volvió") + "</button></div>")).join("") + (S.err ? '<div class="brk-e">' + esc(S.err) + "</div>" : "");
+  caja.innerHTML = (xs.length ? "<b>⚠ Break obligatorio del turno de la noche</b>" : "") + inaTxt + xs.map(((m, i) => '<div class="brk-f"><span>' + (m.bloq === "falta" ? "<b>" + esc(m.n) + "</b> no marcó su break (era a las " + esc(m.breakHora) + "). Tiene la página bloqueada desde las " + esc(m.bloqDesde) + "." : "<b>" + esc(m.n) + "</b> está en break desde las " + esc(m.desde || m.bloqDesde) + " (lleva " + (m.min || 0) + " min). Su página sigue bloqueada hasta que marques que volvió.") + '</span><button type="button" data-brk="' + i + '"' + (S.ocupado ? " disabled" : "") + ">" + (S.ocupado === m.n ? "Guardando…" : m.bloq === "falta" ? "Sale a break ahora" : "Marcar que volvió") + "</button>" + (m.bloq === "falta" ? '<button type="button" data-brkh="' + i + '"' + (S.ocupado ? " disabled" : "") + ">Ya lo tomó: indicar hora</button>" : "") + "</div>")).join("") + (S.err ? '<div class="brk-e">' + esc(S.err) + "</div>" : "");
   const io = document.getElementById("brkInaOk");
   if (io) io.onclick = () => {
    S.calladoI = fzI;
    S.hastaI = Date.now() + 15 * 6e4;
    ver();
   };
+  caja.querySelectorAll("[data-brkh]").forEach((b => b.onclick = () => {
+   const m = xs[Number(b.dataset.brkh)];
+   supHorasBreak(m.n, (d, h, fin) => mmRun("pausaMonitorSup", [ clave, typeof supNombre === "string" ? supNombre : "", m.n, "Break horas", d, h ], (r => {
+    if (!r || !r.ok) return fin(false, r && r.error);
+    fin(true);
+    S.err = "";
+    S.t = 0;
+    pedir(true);
+    ver();
+   })));
+  }));
   caja.querySelectorAll("[data-brk]").forEach((b => b.onclick = () => {
    const m = xs[Number(b.dataset.brk)];
    S.ocupado = m.n;
@@ -20307,4 +20360,4 @@ const AV = {
 })();</script>
 </body>
 </html>
-<!-- var HUELLA = 'ac7334587ac0' -->
+<!-- var HUELLA = 'b8dd4ace36eb' -->
