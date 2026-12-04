@@ -40,7 +40,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycbwPNWI_lbA2wCkYpPwyY8a
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "8f9c62cb49cd";
+ var HUELLA = "895a233474a1";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -10897,6 +10897,12 @@ function verVista(v) {
  document.getElementById("navAsis").setAttribute("aria-selected", String(asis));
  if (v !== "op") [ "op_tabClientes", "op_tabRanking", "op_tabTurnos" ].forEach((id => document.getElementById(id).setAttribute("aria-selected", "false")));
  VISTA_ACTUAL = v;
+ try {
+  // Se recuerda en qué sección estaba, para que al recargar la página no lo mande al inicio
+  if (v === "inicio") {
+   if (!window.ARRANQUE_PAG) sessionStorage.removeItem("retr_ult");
+  } else sessionStorage.setItem("retr_ult", EN_AMON ? "asismon" : EN_ASIS ? "asis" : EN_TAR ? "tar" : window.EN_CLI ? "cli" : v);
+ } catch (e) {}
  subPronto();
  if (window.renderAvisoAusencias) try {
   window.renderAvisoAusencias();
@@ -17049,16 +17055,18 @@ function ponerLogo(src) {
  };
 })();</script>
 <script>// Al abrir la página se muestra el inicio para elegir la vista
+window.ARRANQUE_PAG = true;
 verVista("inicio");
+window.ARRANQUE_PAG = false;
 
 try {
- const ir = sessionStorage.getItem("retr_ir");
+ const ir = sessionStorage.getItem("retr_ir") || sessionStorage.getItem("retr_ult");
  if (ir) {
   sessionStorage.removeItem("retr_ir");
   if (clave && [ "ptsgen", "nov", "asis", "asismon", "tar", "hor", "segmon", "supinicio", "dash", "aud" ].indexOf(ir) >= 0) {
    ROL = "sup";
    verVista(ir === "tar" && PROY.id !== "luxee" ? "nov" : ir);
-  } else if (ir === "mon") verVista("mon");
+  } else if (ir === "mon") verVista("mon"); else if (ir === "pts" || ir === "op" || ir === "hor") verVista(ir);
  }
 } catch (e) {}
 
@@ -20370,4 +20378,4 @@ const AV = {
 })();</script>
 </body>
 </html>
-<!-- var HUELLA = '8f9c62cb49cd' -->
+<!-- var HUELLA = '895a233474a1' -->
