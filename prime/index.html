@@ -40,7 +40,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycbwPNWI_lbA2wCkYpPwyY8a
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "7a817747134c";
+ var HUELLA = "43f206252042";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -6517,7 +6517,17 @@ function monBreakBloqueo() {
   min: 30
  };
  const toca = () => {
-  if (!document.getElementById("inactDlg")) I.ult = Date.now();
+  if (document.getElementById("inactDlg")) return;
+  // Si la página estuvo dormida (pestaña suspendida, computador en reposo…) y el monitor vuelve a tocarla, se revisa cuánto
+  // pasó desde su última actividad ANTES de reiniciar el contador; si fueron 30 min o más, se le pregunta qué hacía.
+  try {
+   if (Date.now() - I.ult >= I.min * 6e4 && enTurno()) {
+    I.desde = I.ult;
+    pintar();
+    return;
+   }
+  } catch (e) {}
+  I.ult = Date.now();
  };
  [ "mousemove", "mousedown", "keydown", "wheel", "touchstart", "scroll" ].forEach((ev => window.addEventListener(ev, toca, {
   passive: true,
@@ -20360,4 +20370,4 @@ const AV = {
 })();</script>
 </body>
 </html>
-<!-- var HUELLA = '7a817747134c' -->
+<!-- var HUELLA = '43f206252042' -->
