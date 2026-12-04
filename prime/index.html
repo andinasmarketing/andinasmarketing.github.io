@@ -40,7 +40,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycbwPNWI_lbA2wCkYpPwyY8a
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "895a233474a1";
+ var HUELLA = "e065d22a3bc5";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -3790,6 +3790,21 @@ function sgNovCargar(forzar) {
  })), 250); else google.script.run.withFailureHandler((() => finD(null))).withSuccessHandler(finD).productividadMonitores(clave, a, b);
 }
 
+/* Un registro de la madrugada (antes del mediodía) del turno NOCHE pertenece al turno que empezó el día anterior. */
+function fechaTurnoReg(f, turno, sello) {
+ try {
+  if (String(turno || "").toUpperCase() !== "NOCHE" || !/^\d{4}-\d{2}-\d{2}$/.test(f || "")) return f;
+  const m = /^(?:(\d{2})\/(\d{2})\/(\d{4})|(\d{4})-(\d{2})-(\d{2}))[ T](\d{1,2}):(\d{2})/.exec(String(sello || ""));
+  if (!m) return f;
+  const sd = m[3] ? m[3] + "-" + m[2] + "-" + m[1] : m[4] + "-" + m[5] + "-" + m[6];
+  if (sd !== f || Number(m[7]) >= 12) return f;
+  return new Date(new Date(f + "T12:00:00Z").getTime() - 864e5).toISOString().slice(0, 10);
+ } catch (e) {
+  return f;
+ }
+}
+window.fechaTurnoReg = fechaTurnoReg;
+
 function sgNovRender() {
  const c = document.getElementById("segNov");
  if (!c) return;
@@ -3800,6 +3815,9 @@ function sgNovRender() {
   return;
  }
  const d = NOVM.d;
+ if (d.filas) d.filas.forEach((r => {
+  r.fecha = fechaTurnoReg(r.fecha, r.turno, r.sello);
+ }));
  if (d.ok === false || !d.filas) {
   c.innerHTML = '<div class="state" style="padding:18px 0">' + esc(d.error || "No se pudo traer.") + ' <button type="button" class="btn ghost" id="nvmRe">Intentar de nuevo</button></div>';
   document.getElementById("nvmRe").onclick = () => {
@@ -18829,12 +18847,12 @@ function audCargarMis() {
  function teqGrupos(filas) {
   const grupos = {}, lista = [];
   filas.forEach((r => {
-   const k = r.a + "|" + r.f + "|" + r.tu;
+   const ff = window.fechaTurnoReg ? window.fechaTurnoReg(r.f, r.tu, r.s) : r.f, k = r.a + "|" + ff + "|" + r.tu;
    if (!grupos[k]) {
     grupos[k] = {
      k: k,
      a: r.a,
-     f: r.f,
+     f: ff,
      tu: r.tu,
      mio: r.mio,
      filas: [],
@@ -18899,7 +18917,7 @@ function audCargarMis() {
    if (c && r.clase !== c) return;
    if (qq && teqSin([ r.perfil, r.operador, r.novedad, r.auditor ].join(" ")).indexOf(qq) < 0) return;
    items.push({
-    f: r.fecha,
+    f: window.fechaTurnoReg ? window.fechaTurnoReg(r.fecha, r.turno, r.sello) : r.fecha,
     h: r.sello ? String(r.sello).slice(11, 16) : "",
     html: eqCard(r)
    });
@@ -19496,7 +19514,7 @@ const hoyYmd = () => {
   const pag = d.paginas > 1 ? '<div class="au-hpag"><button type="button" class="btn ghost au-mini" data-hp="-1"' + (d.pagina <= 0 ? " disabled" : "") + ">← Anteriores</button><span>Página " + (d.pagina + 1) + " de " + d.paginas + '</span><button type="button" class="btn ghost au-mini" data-hp="1"' + (d.pagina >= d.paginas - 1 ? " disabled" : "") + ">Siguientes →</button></div>" : "";
   c.innerHTML = '<div class="au-uno"><section class="panel au-hx">' + '<div class="au-hbar"><div class="au-hrap">' + rapido.map((x => '<button type="button" data-hr="' + x[0] + '" aria-pressed="' + (H.desde === x[2] && H.hasta === x[3]) + '">' + x[1] + "</button>")).join("") + "</div>" + '<div class="au-hcampos"><label><span>Desde</span><input type="date" id="auHD" value="' + e(H.desde) + '" max="' + hoy + '"></label><label><span>Hasta</span><input type="date" id="auHH" value="' + e(H.hasta) + '" max="' + hoy + '"></label>' + '<label><span>Monitor</span><select id="auHM"><option value="">Todos</option>' + (d.monitores || []).map((m => '<option value="' + e(m) + '"' + (m === H.monitor ? " selected" : "") + ">" + e(t(m)) + "</option>")).join("") + "</select></label>" + '<label><span>Qué</span><select id="auHC"><option value="">Todo</option>' + CLASES_H.map((x => "<option" + (x === H.clase ? " selected" : "") + ">" + x + "</option>")).join("") + "</select></label>" + '<label><span>Turno</span><select id="auHT"><option value="">Todos</option>' + [ "MAÑANA", "TARDE", "NOCHE" ].map((x => '<option value="' + x + '"' + (x === H.turno ? " selected" : "") + ">" + (JN[x] || t(x)) + "</option>")).join("") + "</select></label>" + '<label class="au-hq"><span>Buscar</span><input type="search" id="auHQ" placeholder="Perfil, operador o texto" value="' + e(H.q) + '"></label></div></div>' + '<div class="au-hres"><div class="au-htot"><b>' + n0(d.total) + "</b><span>" + (d.total === 1 ? "registro" : "registros") + " del " + fe(d.desde) + " al " + fe(d.hasta) + '</span><button type="button" class="btn ghost au-mini" id="auHCsv"' + (d.total ? "" : " disabled") + ">Descargar CSV</button></div>" + '<div class="au-hmon">' + (d.porMonitor || []).map((x => '<button type="button" data-hm="' + e(x[0]) + '" aria-pressed="' + (H.monitor === x[0]) + '"><b>' + n0(x[1]) + "</b>" + e(t(x[0])) + "</button>")).join("") + "</div>" + '<div class="au-hcl">' + (d.porClase || []).map((x => '<span><i style="background:' + (COL_CLASE[x[0]] || "#999") + '"></i>' + e(x[0]) + " <b>" + n0(x[1]) + "</b></span>")).join("") + "</div>" + ((d.porDia || []).length > 1 ? '<div class="au-hdias" role="img" aria-label="Registros por día">' + d.porDia.map((x => '<div title="' + fe(x[0]) + ": " + x[1] + '"><i style="height:' + Math.max(4, Math.round(x[1] * 100 / maxDia)) + '%"></i><small>' + fe(x[0]).slice(0, 2) + "</small></div>")).join("") + "</div>" : "") + "</div>" + (d.total ? tablaRegistros(d.filas.map((r => Object.assign({}, r, {
    sello: r.sello || "",
-   fecha: r.fecha.split("-").reverse().join("/"),
+   fecha: (window.fechaTurnoReg ? window.fechaTurnoReg(r.fecha, r.turno, r.sello) : r.fecha).split("-").reverse().join("/"),
    borrable: r.fecha >= ymdMenos(hoy, 2)
   }))), "hist") + pag : '<div class="vacio">No hay registros con estos filtros.</div>') + "</section></div>";
   const recargar = () => {
@@ -20378,4 +20396,4 @@ const AV = {
 })();</script>
 </body>
 </html>
-<!-- var HUELLA = '895a233474a1' -->
+<!-- var HUELLA = 'e065d22a3bc5' -->
