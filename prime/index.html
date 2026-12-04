@@ -40,7 +40,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycbwPNWI_lbA2wCkYpPwyY8a
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "43f206252042";
+ var HUELLA = "8f9c62cb49cd";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -6551,11 +6551,11 @@ function monBreakBloqueo() {
     hour: "2-digit",
     minute: "2-digit"
    });
-   dl.innerHTML = '<div class="brk-c"><div class="brk-i">⏱</div><h3>Llevas mucho tiempo sin actividad</h3><p>No has usado la página desde las <b>' + esc(hm) + '</b>: van <b id="inactMin"></b>.</p><p>Escribe qué estabas haciendo y toca «Sigo aquí». Queda registrado y lo ve supervisión.</p><textarea id="inactTxt" rows="3" maxlength="300" placeholder="Ejemplo: estaba revisando chats de DANIEL 45 en la plataforma"></textarea><br><button type="button" id="inactOk">Sigo aquí</button><div class="brk-e" id="inactEr"></div></div>';
+   dl.innerHTML = '<div class="brk-c"><div class="brk-i">📋</div><h3>Registro de actividad</h3><p>La página no registró uso desde las <b>' + esc(hm) + '</b> (<b id="inactMin"></b>). Es un registro automático que se hace igual para todos los monitores y turnos.</p><p>Indica en qué se ocupó ese tiempo, para dejar constancia, y toca «Continuar».</p><textarea id="inactTxt" rows="3" maxlength="300" placeholder="Ejemplo: revisión de chats en la plataforma, control de tareas, apoyo a un operador…"></textarea><br><button type="button" id="inactOk">Continuar</button><div class="brk-e" id="inactEr"></div></div>';
    document.getElementById("inactOk").onclick = () => {
     const txt = document.getElementById("inactTxt").value.trim(), er = document.getElementById("inactEr"), bt = document.getElementById("inactOk");
     if (txt.length < 5) {
-     er.textContent = "Escribe qué estabas haciendo.";
+     er.textContent = "Escribe en qué se ocupó ese tiempo.";
      return;
     }
     bt.disabled = true;
@@ -6569,7 +6569,7 @@ function monBreakBloqueo() {
       return;
      }
      bt.disabled = false;
-     bt.textContent = "Sigo aquí";
+     bt.textContent = "Continuar";
      er.textContent = r && r.error || "No se pudo guardar; intenta de nuevo.";
     }));
    };
@@ -20370,4 +20370,4 @@ const AV = {
 })();</script>
 </body>
 </html>
-<!-- var HUELLA = '43f206252042' -->
+<!-- var HUELLA = '8f9c62cb49cd' -->
