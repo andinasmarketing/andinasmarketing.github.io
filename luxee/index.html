@@ -24,7 +24,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycby3GwgzMEi7DcXUkfCtX9J
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "7fee82d53f6b";
+ var HUELLA = "6f7758335382";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -14703,6 +14703,10 @@ document.addEventListener("click", (e => {
    let mm = d0.getHours() * 60 + d0.getMinutes() - (h * 60 + m);
    if (mm < 0) mm += 1440;
    if (mm < 2 && !confirm("Saliste " + (mm < 1 ? "hace menos de un minuto" : "hace 1 minuto") + ". ¿Ya volviste? Si tocaste por error, toca «Cancelar» y sigue en tu break.")) return;
+   if (/^Break/.test(que) && mm >= 2 && mm < (T.breakMin || 20)) {
+    if (err) err.textContent = "Tu break es de " + (T.breakMin || 20) + " minutos y aún te faltan " + ((T.breakMin || 20) - mm) + ". No puedes marcar «Ya volví» antes de que se cumpla. Si ya volviste a trabajar, avisa a supervisión.";
+    return;
+   }
   }
  }
  MON.pausaEnv = Date.now();
@@ -20592,4 +20596,4 @@ const AV = {
 </script>
 </body>
 </html>
-<!-- var HUELLA = '7fee82d53f6b' -->
+<!-- var HUELLA = '6f7758335382' -->
