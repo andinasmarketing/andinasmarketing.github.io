@@ -40,7 +40,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycbwPNWI_lbA2wCkYpPwyY8a
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "7a454a48ff8c";
+ var HUELLA = "a847ec18db62";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -3730,7 +3730,7 @@ const NOVM = {
  cargando: false,
  tipo: "",
  q: "",
- ver: 60,
+ ver: 3000,
  abiertos: {}
 };
 
@@ -3749,7 +3749,7 @@ function sgNovCargar(forzar) {
  if (NOVM.cargando || !forzar && NOVM.k === k && NOVM.d) return;
  NOVM.cargando = true;
  NOVM.k = k;
- NOVM.ver = 60;
+ NOVM.ver = 3000;
  const fin = d => {
   NOVM.cargando = false;
   NOVM.d = d || {
@@ -3781,7 +3781,7 @@ function sgNovCargar(forzar) {
    todas[r.fila ? "f" + r.fila : "i" + hasta + "_" + i] = r;
   }));
   const min = minFecha(), nuevas = Object.keys(todas).length - n0;
-  if (min && min >= a && nuevas > 0 && d.filas.length >= 40 && vuelta < 12) return pedir(min, vuelta + 1);
+  
   return finMezcla();
  }));
  const finMezcla = () => {
@@ -3971,7 +3971,7 @@ function sgNovRender() {
 function sgNovEnlazar(c) {
  c.querySelectorAll("[data-nvt]").forEach((b => b.onclick = () => {
   NOVM.tipo = b.dataset.nvt;
-  NOVM.ver = 60;
+  NOVM.ver = 3000;
   sgNovRender();
  }));
  c.querySelectorAll("[data-nvm]").forEach((b => b.onclick = () => sgPonerMon(b.dataset.nvm)));
@@ -3981,7 +3981,7 @@ function sgNovEnlazar(c) {
  }));
  const m = document.getElementById("nvmMas");
  if (m) m.onclick = () => {
-  NOVM.ver += 80;
+  NOVM.ver += 3000;
   sgNovRender();
  };
  const qi = document.getElementById("nvmQ");
@@ -3991,7 +3991,7 @@ function sgNovEnlazar(c) {
    clearTimeout(t);
    t = setTimeout((() => {
     NOVM.q = qi.value.trim();
-    NOVM.ver = 60;
+    NOVM.ver = 3000;
     sgNovRender();
     const n = document.getElementById("nvmQ");
     if (n) {
@@ -20560,4 +20560,4 @@ const AV = {
 </script>
 </body>
 </html>
-<!-- var HUELLA = '7a454a48ff8c' -->
+<!-- var HUELLA = 'a847ec18db62' -->
