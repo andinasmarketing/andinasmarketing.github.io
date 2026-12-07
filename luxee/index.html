@@ -24,7 +24,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycby3GwgzMEi7DcXUkfCtX9J
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "d5117c367fe2";
+ var HUELLA = "d815defacdf3";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -14688,7 +14688,14 @@ function monPausaBar() {
   min = d.getHours() * 60 + d.getMinutes() - (h * 60 + m);
   if (min < 0) min += 1440;
  }
- const modo = !vis ? "" : brA ? min >= lim ? "pasado" : "en" : T.alerta === "toca" ? "toca" : "";
+ const modo = !vis ? "" : brA ? min >= lim ? "pasado" : "en" : T.alerta === "toca" ? "toca" : T.alerta === "sinact" ? "sinact" : "";
+ const ultB = (T && T.breaks || []).filter((x => x.fin)).pop();
+ let sinMin = 0;
+ if (modo === "sinact" && ultB) {
+  const [h2, m2] = ultB.fin.split(":").map(Number), d2 = new Date;
+  sinMin = d2.getHours() * 60 + d2.getMinutes() - (h2 * 60 + m2);
+  if (sinMin < 0) sinMin += 1440;
+ }
  document.body.classList.toggle("con-pausabar", !!modo);
  if (!modo) {
   if (bar) bar.remove();
@@ -14704,11 +14711,11 @@ function monPausaBar() {
   bar.setAttribute("role", "alert");
   document.body.appendChild(bar);
  }
- bar.className = "pb-" + modo;
- bar.innerHTML = modo === "toca" ? "<div><b>☕ Son las " + esc(hora12M(T.breakHora)) + ": es tu hora de break (" + lim + ' min)</b><span>El break es obligatorio. Toca «Salgo a break» al salir; si no lo marcas, supervisión lo marca por ti.</span></div><button type="button" class="btn" data-mpausa="Break inicio">Salgo a break</button>' : modo === "en" ? "<div><b>☕ Estás en break desde las " + esc(hora12M(brA.ini)) + " · llevas " + min + " min de " + lim + '</b><span>Al volver, toca «Ya volví».</span></div><button type="button" class="btn" data-mpausa="Break fin">Ya volví</button>' : "<div><b>⏰ Se cumplieron tus " + lim + " minutos de break (llevas " + min + ' min)</b><span>Vuelve a tu puesto y toca «Ya volví». Supervisión también ve este aviso.</span></div><button type="button" class="btn" data-mpausa="Break fin">Ya volví</button>';
+ bar.className = "pb-" + (modo === "sinact" ? "pasado" : modo);
+ bar.innerHTML = modo === "sinact" ? "<div><b>🕵️ Marcaste que volviste del break a las " + esc(hora12M(ultB ? ultB.fin : "")) + " y llevas " + sinMin + ' min sin ninguna actividad</b><span>Si sigues en break, tu break sigue contando hasta que vuelvas a trabajar. Supervisión ya está viendo este aviso. Verifica IDs o digita clientes para continuar.</span></div>' : modo === "toca" ? "<div><b>☕ Son las " + esc(hora12M(T.breakHora)) + ": es tu hora de break (" + lim + ' min)</b><span>El break es obligatorio. Toca «Salgo a break» al salir; si no lo marcas, supervisión lo marca por ti.</span></div><button type="button" class="btn" data-mpausa="Break inicio">Salgo a break</button>' : modo === "en" ? "<div><b>☕ Estás en break desde las " + esc(hora12M(brA.ini)) + " · llevas " + min + " min de " + lim + '</b><span>Al volver, toca «Ya volví».</span></div><button type="button" class="btn" data-mpausa="Break fin">Ya volví</button>' : "<div><b>⏰ Se cumplieron tus " + lim + " minutos de break (llevas " + min + ' min)</b><span>Vuelve a tu puesto y toca «Ya volví». Supervisión también ve este aviso.</span></div><button type="button" class="btn" data-mpausa="Break fin">Ya volví</button>';
  if (modo !== "en") {
   if (!MON.tituloBk) MON.tituloBk = document.title;
-  document.title = (modo === "toca" ? "☕ Hora de break · " : "⏰ Vuelve del break · ") + MON.tituloBk;
+  document.title = (modo === "toca" ? "☕ Hora de break · " : modo === "sinact" ? "🕵️ Sin actividad · " : "⏰ Vuelve del break · ") + MON.tituloBk;
  } else if (MON.tituloBk) {
   document.title = MON.tituloBk;
   MON.tituloBk = "";
@@ -20641,4 +20648,4 @@ const AV = {
 </script>
 </body>
 </html>
-<!-- var HUELLA = 'd5117c367fe2' -->
+<!-- var HUELLA = 'd815defacdf3' -->
