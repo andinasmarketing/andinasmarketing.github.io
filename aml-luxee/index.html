@@ -24,7 +24,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycbz2wbmC08tGISs2V011Vr0
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "9a440da3085b";
+ var HUELLA = "e50caa4aaa6c";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -18235,6 +18235,8 @@ const evDato = a => ({
     cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
     const d = cv.toDataURL("image/jpeg", .86);
     ok(Object.assign(base, {
+     w0: im.naturalWidth,
+     h0: im.naturalHeight,
      tipo: "image/jpeg",
      nombre: file.name.replace(/\.[^.]+$/, "") + ".jpg",
      datos: d.split(",")[1]
@@ -18249,13 +18251,41 @@ const evDato = a => ({
   if (AUD.clase !== "multimedia") return "opt";
   return acc === "Se eliminó" ? "elim" : acc === "Post rechazado por moderación" ? "rech" : "opt";
  }
+ /* Revisa que cada imagen sea una captura de pantalla COMPLETA (con la barra de tareas de abajo, donde está la fecha y la hora) y que no esté repetida. */
+ function evGuia() {
+  return '<div class="au-evreg" style="border:1.5px solid #C9A227;background:#FFF8E1;border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:13px;line-height:1.45;color:#3b2f00"><b>Así se suben las evidencias</b><ol style="margin:6px 0 0 18px;padding:0"><li>Captura la <b>pantalla completa</b> (tecla Windows + Shift + S → toda la pantalla). No recortes la imagen.</li><li>Abajo se debe ver la <b>barra de tareas de Windows con la fecha y la hora</b> del computador.</li><li>Se debe ver el perfil, la página y lo que se hizo (por ejemplo «Fotos» o «Video» y la cantidad).</li><li>Un soporte por cada archivo y no repitas la misma imagen.</li></ol></div>';
+ }
+ function evAviso(msg) {
+  try {
+   const v = document.getElementById("auEvAviso");
+   if (v) v.remove();
+   const ov = document.createElement("div");
+   ov.id = "auEvAviso";
+   ov.setAttribute("role", "alertdialog");
+   ov.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px";
+   ov.innerHTML = '<div style="background:#fff;color:#222;border-radius:14px;max-width:460px;width:100%;padding:18px 18px 14px;box-shadow:0 10px 40px rgba(0,0,0,.4);font-size:14px;line-height:1.5"><h3 style="margin:0 0 8px;color:#B3312A">⚠ Esa evidencia no se subió</h3><p style="margin:0 0 10px">' + e(msg) + '</p>' + evGuia() + '<div style="text-align:right"><button type="button" class="btn" id="auEvAvOk">Entendido, subir otra</button></div></div>';
+   document.body.appendChild(ov);
+   const ok = ov.querySelector("#auEvAvOk");
+   ok.onclick = () => ov.remove();
+   ok.focus();
+  } catch (x) {}
+ }
+ function evRevisar(a, E) {
+  if (!a || !a.esImg) return null;
+  if (!a.w0 || !a.h0) return "No se pudo leer esa imagen. Súbela como captura de pantalla normal (PNG o JPG).";
+  const r = a.w0 / a.h0;
+  if (a.w0 < 1000 || a.h0 < 560 || r < 1.45 || r > 2.45) return "Esa imagen mide " + a.w0 + "×" + a.h0 + " y no parece una captura de la pantalla completa (está recortada, es pequeña o es una foto). Tiene que verse la barra de tareas con la fecha y la hora.";
+  const otras = [ E.total ].concat(E.soportes).filter(Boolean);
+  if (otras.some((o => o.datos && o.datos === a.datos))) return "Esa imagen ya la subiste. Cada soporte debe ser una captura distinta.";
+  return null;
+ }
  function evPintar() {
   const c = q("#auEv");
   if (!c) return;
   const modo = evModo(), n = Math.max(0, Math.round(Number(val("auMCant")) || 0)), E = AUD.ev, tipo = (val("auMTipo") || "archivo").toLowerCase();
   const mini = (a, i, cual) => '<figure class="au-evf">' + (a.esImg ? '<img src="' + a.url + '" alt="">' : '<span class="au-evx">' + e((a.tipo.split("/")[0] || "archivo").toUpperCase()) + "</span>") + "<figcaption>" + (cual === "t" ? "Captura general" : "Soporte " + (i + 1)) + '</figcaption><button type="button" class="au-evq" data-q="' + cual + i + '" aria-label="Quitar">×</button></figure>';
   const zona = (id, txt, multi) => '<label class="au-drop" for="' + id + '"><input type="file" id="' + id + '" accept="image/*,video/*,audio/*"' + (multi ? " multiple" : "") + " hidden><b>＋ " + txt + "</b><small>Toca para elegir " + (multi ? "uno o varios archivos" : "el archivo") + "</small></label>";
-  let h = '<p class="au-ayuda">En cada captura debe verse <b>la fecha y la hora del computador</b>. Se guardan solas en AUDITORIA › EVIDENCIAS › carpeta del mes, con el número de la fila (por ejemplo 3640, 3640.1, 3640.2…).</p>';
+  let h = evGuia() + '<p class="au-ayuda">En cada captura debe verse <b>la fecha y la hora del computador</b>. Se guardan solas en AUDITORIA › EVIDENCIAS › carpeta del mes, con el número de la fila (por ejemplo 3640, 3640.1, 3640.2…).</p>';
   if (modo === "elim") h += '<div class="au-evb"><div class="au-evt"><b>1. Captura general</b><span>Donde se ve cuántos ' + e(tipo) + (n === 1 ? "" : "s") + " se están eliminando.</span>" + (E.total ? '<i class="ok">✓ lista</i>' : "<i>falta</i>") + "</div>" + (E.total ? '<div class="au-evg">' + mini(E.total, 0, "t") + "</div>" : zona("auEvT", "Subir captura general", false)) + "</div>";
   if (modo === "elim" || modo === "rech") {
    const ok = n && E.soportes.length === n;
@@ -18273,6 +18303,15 @@ const evDato = a => ({
     evPintar();
     audMsg("", "");
     fs.forEach((f => evLeer(f).then((a => {
+     const mal0 = evRevisar(a, E);
+     if (mal0) {
+      audMsg("mal", mal0);
+      evAviso(mal0);
+      try {
+       URL.revokeObjectURL(a.url);
+      } catch (x) {}
+      return;
+     }
      if (aTotal) E.total = a; else E.soportes.push(a);
     })).catch((er => audMsg("mal", er.message))).then((() => {
      E.cargando--;
@@ -20380,4 +20419,4 @@ const AV = {
 })();</script>
 </body>
 </html>
-<!-- var HUELLA = '9a440da3085b' -->
+<!-- var HUELLA = 'e50caa4aaa6c' -->
