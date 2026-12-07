@@ -24,7 +24,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycbz2wbmC08tGISs2V011Vr0
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "e50caa4aaa6c";
+ var HUELLA = "239aba8138d0";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -18270,13 +18270,95 @@ const evDato = a => ({
    ok.focus();
   } catch (x) {}
  }
- function evRevisar(a, E) {
+ /* Lee la fecha y la hora que aparecen en la barra de tareas de la captura (abajo a la derecha). Sin eso la captura no sirve. */
+ let EV_OCR = null;
+ function evMotor() {
+  if (EV_OCR) return EV_OCR;
+  const base = location.origin + "/ocr/";
+  EV_OCR = new Promise(((ok, mal) => {
+   const crear = () => {
+    window.Tesseract.createWorker("eng", 1, {
+     workerPath: base + "worker.min.js",
+     corePath: base,
+     langPath: base,
+     gzip: true,
+     logger: () => {}
+    }).then((w => w.setParameters({
+     tessedit_char_whitelist: "0123456789:/.-apm ",
+     tessedit_pageseg_mode: "6"
+    }).then((() => ok(w))))).catch(mal);
+   };
+   if (window.Tesseract) return crear();
+   const s = document.createElement("script");
+   s.src = base + "tesseract.min.js";
+   s.onload = crear;
+   s.onerror = () => mal(new Error("sin motor"));
+   document.head.appendChild(s);
+  }));
+  EV_OCR.catch((() => {
+   EV_OCR = null;
+  }));
+  return EV_OCR;
+ }
+ function evRecorte(img, x0, y0, invertir) {
+  const W = img.naturalWidth, H = img.naturalHeight, sx = Math.round(W * x0), sy = Math.round(H * y0), sw = W - sx, sh = H - sy;
+  const k = Math.min(4, Math.max(1, 900 / sw)), cv = document.createElement("canvas");
+  cv.width = Math.round(sw * k);
+  cv.height = Math.round(sh * k);
+  const cx = cv.getContext("2d");
+  cx.drawImage(img, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+  const d = cx.getImageData(0, 0, cv.width, cv.height), p = d.data;
+  let suma = 0;
+  for (let i = 0; i < p.length; i += 4) {
+   const g = .299 * p[i] + .587 * p[i + 1] + .114 * p[i + 2];
+   p[i] = p[i + 1] = p[i + 2] = g;
+   suma += g;
+  }
+  const oscuro = suma / (p.length / 4) < 128, inv = invertir ? !oscuro : oscuro;
+  if (inv) for (let i = 0; i < p.length; i += 4) p[i] = p[i + 1] = p[i + 2] = 255 - p[i];
+  cx.putImageData(d, 0, 0);
+  return cv;
+ }
+ function evFechaTxt(txt) {
+  const t = String(txt || ""), f = /(\d{1,2})\s*[\/.\-]\s*(\d{1,2})\s*[\/.\-]\s*(\d{4})/.exec(t), h = /\d{1,2}\s*:\s*\d{2}/.test(t);
+  return f ? {
+   d: Number(f[1]),
+   m: Number(f[2]),
+   y: Number(f[3]),
+   hora: h
+  } : null;
+ }
+ async function evReloj(a) {
+  const w = await evMotor(), img = await new Promise(((ok, mal) => {
+   const im = new Image;
+   im.onload = () => ok(im);
+   im.onerror = () => mal(new Error("imagen"));
+   im.src = a.url;
+  }));
+  let ultimo = null;
+  for (const reg of [ [ .7, .9 ], [ .55, .86 ], [ .7, .8 ] ]) for (const inv of [ false, true ]) {
+   const r = await w.recognize(evRecorte(img, reg[0], reg[1], inv)), f = evFechaTxt(r.data.text);
+   if (f && f.hora) return f;
+   if (f) ultimo = f;
+  }
+  return ultimo;
+ }
+ async function evRevisar(a, E) {
   if (!a || !a.esImg) return null;
   if (!a.w0 || !a.h0) return "No se pudo leer esa imagen. Súbela como captura de pantalla normal (PNG o JPG).";
   const r = a.w0 / a.h0;
   if (a.w0 < 1000 || a.h0 < 560 || r < 1.45 || r > 2.45) return "Esa imagen mide " + a.w0 + "×" + a.h0 + " y no parece una captura de la pantalla completa (está recortada, es pequeña o es una foto). Tiene que verse la barra de tareas con la fecha y la hora.";
   const otras = [ E.total ].concat(E.soportes).filter(Boolean);
   if (otras.some((o => o.datos && o.datos === a.datos))) return "Esa imagen ya la subiste. Cada soporte debe ser una captura distinta.";
+  let f;
+  try {
+   f = await evReloj(a);
+  } catch (er) {
+   return null;      // el lector de la hora no cargó (sin internet o bloqueado): no se frena el trabajo
+  }
+  if (!f || !f.hora) return "No se pudo leer la fecha y la hora del computador en la barra de tareas (abajo a la derecha). La captura debe ser de la pantalla completa, con la barra de Windows visible y sin taparla.";
+  const hoy = new Date, ayer = new Date(hoy.getTime() - 864e5), es = x => f.d === x.getDate() && f.m === x.getMonth() + 1 && f.y === x.getFullYear();
+  if (!es(hoy) && !es(ayer)) return "La fecha que se ve en la captura (" + ("0" + f.d).slice(-2) + "/" + ("0" + f.m).slice(-2) + "/" + f.y + ") no es la de hoy. Toma la captura ahora, con la fecha y la hora del computador a la vista.";
   return null;
  }
  function evPintar() {
@@ -18302,8 +18384,7 @@ const evDato = a => ({
     E.cargando += fs.length;
     evPintar();
     audMsg("", "");
-    fs.forEach((f => evLeer(f).then((a => {
-     const mal0 = evRevisar(a, E);
+    fs.forEach((f => evLeer(f).then((a => evRevisar(a, E).then((mal0 => {
      if (mal0) {
       audMsg("mal", mal0);
       evAviso(mal0);
@@ -18313,7 +18394,7 @@ const evDato = a => ({
       return;
      }
      if (aTotal) E.total = a; else E.soportes.push(a);
-    })).catch((er => audMsg("mal", er.message))).then((() => {
+    })))).catch((er => audMsg("mal", er.message))).then((() => {
      E.cargando--;
      evPintar();
     }))));
@@ -20419,4 +20500,4 @@ const AV = {
 })();</script>
 </body>
 </html>
-<!-- var HUELLA = 'e50caa4aaa6c' -->
+<!-- var HUELLA = '239aba8138d0' -->
