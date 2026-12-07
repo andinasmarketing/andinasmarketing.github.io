@@ -24,7 +24,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycbz2wbmC08tGISs2V011Vr0
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "8f058285ab06";
+ var HUELLA = "d72bfc0f27d8";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -17511,7 +17511,7 @@ if (typeof MON_ICO !== "undefined") MON_ICO.aud = '<path d="M9 4h6l1 2h3v14H5V6h
  }
  function filaT(p, g, tit, dod) {
   const C = AUD.cat, opsT = (C.operadores || []).concat(C.cubren || []).filter(((x, i, a) => x && a.indexOf(x) === i)).sort();
-  return '<div class="au-tp" data-perfil="' + e(p) + '" data-g="' + e(g) + '"' + (dod ? ' data-dod="1" hidden' : "") + ">" + '<div class="au-tp-n"><b>' + e(t(p)) + '</b><label class="au-tp-op"><span>Operador</span><select class="t-op" aria-label="Operador de ' + e(t(p)) + '">' + opciones(opsT, tit, tit ? "—" : "Elegir operador") + "</select></label></div>" + '<label class="au-tp-c"><span>Cartas</span><span class="au-num"><input type="number" min="0" step="1" inputmode="numeric" class="t-cartas" placeholder="—" aria-label="Cartas de ' + e(t(p)) + '"><i>/ ' + C.meta + '</i></span><em class="au-est" aria-live="polite"></em></label>' + '<div class="au-tp-x">' + '<label class="au-nf"><span>Newsfeed</span><select class="t-news">' + opciones(C.newsfeed, "", "—") + '</select><em class="au-na">No aplica en la noche</em></label>' + '<div class="au-sn-w"><span>Likes outbox</span><div class="au-sn t-likes" data-v=""><button type="button" data-v="Sí">Sí</button><button type="button" data-v="No">No</button></div></div>' + '<div class="au-sn-w"><span>Depuración</span><div class="au-sn t-dep" data-v=""><button type="button" data-v="Sí">Sí</button><button type="button" data-v="No">No</button></div></div>' + '<div class="au-sn-w"><span>Cliente nuevo</span><div class="au-sn t-cn" data-v=""><button type="button" data-v="Sí">Sí</button><button type="button" data-v="No">No</button></div></div>' + '<button type="button" class="au-nota-b" hidden>+ Observación</button>' + "</div>" + '<div class="au-tp-m" hidden><label><span>¿Por qué no llegó a la meta?</span><select class="t-motivo">' + opciones((C.motivosCartas || []).filter((m0 => !/^(Poco flujo|Perfil nuevo|Otro)/i.test(m0))), "", "Elegir motivo") + '</select></label><small class="au-tp-mx">Solo se justifica si los clientes no cumplen el tiempo (+7 días). Cualquier otra cosa que pase (por ejemplo, un operador que envió mal las cartas) se registra como <b>novedad</b>, no aquí.</small></div>' + '<div class="au-tp-o" hidden><input type="text" class="t-obs" placeholder="Observación (opcional)"></div>' + "</div>";
+  return '<div class="au-tp" data-perfil="' + e(p) + '" data-g="' + e(g) + '"' + (dod ? ' data-dod="1" hidden' : "") + ">" + '<div class="au-tp-n"><b>' + e(t(p)) + '</b><label class="au-tp-op"><span>Operador</span><select class="t-op" aria-label="Operador de ' + e(t(p)) + '">' + opciones(opsT, tit, tit ? "—" : "Elegir operador") + "</select></label></div>" + '<label class="au-tp-c"><span>Cartas</span><span class="au-num"><input type="number" min="0" step="1" inputmode="numeric" class="t-cartas" placeholder="—" aria-label="Cartas de ' + e(t(p)) + '"><i>/ ' + C.meta + '</i></span><em class="au-est" aria-live="polite"></em></label>' + '<div class="au-tp-x">' + '<label class="au-nf"><span>Newsfeed</span><select class="t-news">' + opciones(C.newsfeed, "", "—") + '</select><em class="au-na">No aplica en la noche</em></label>' + '<div class="au-sn-w"><span>Likes outbox</span><div class="au-sn t-likes" data-v=""><button type="button" data-v="Sí">Sí</button><button type="button" data-v="No">No</button></div></div>' + '<div class="au-sn-w"><span>Depuración</span><div class="au-sn t-dep" data-v=""><button type="button" data-v="Sí">Sí</button><button type="button" data-v="No">No</button></div></div>' + '<div class="au-sn-w"><span>Cliente nuevo</span><div class="au-sn t-cn" data-v=""><button type="button" data-v="Sí">Sí</button><button type="button" data-v="No">No</button></div></div>' + '<button type="button" class="au-nota-b">+ Observación</button>' + "</div>" + '<div class="au-tp-m" hidden><label><span>¿Por qué no llegó a la meta?</span><select class="t-motivo">' + opciones((C.motivosCartas || []).filter((m0 => !/^(Poco flujo|Perfil nuevo|Otro)/i.test(m0))), "", "Elegir motivo") + '</select></label><small class="au-tp-mx">Solo se justifica si los clientes no cumplen el tiempo (+7 días). Lo demás va en «+ Observación». Si es una novedad de un operador (por ejemplo, que envió mal las cartas), regístrala como <b>novedad</b>, no aquí.</small></div>' + '<div class="au-tp-o" hidden><select class="t-obs-p" aria-label="Observaciones frecuentes"><option value="">Observaciones frecuentes…</option><option>Se revisa perfil, no cuenta con cartas disponibles</option><option>Se pasan los 10 ID para cumplimiento de cartas</option><option>Cartas de límites activos</option></select><input type="text" class="t-obs" placeholder="Observación (opcional): elige una o escribe"></div>' + "</div>";
  }
  function audExtras() {
   const C = AUD.cat;
@@ -17622,6 +17622,10 @@ if (typeof MON_ICO !== "undefined") MON_ICO.aud = '<path d="M9 4h6l1 2h3v14H5V6h
    s.dataset.tocado = "1";
   }));
   AUD.el.querySelectorAll("#auTBody .t-news").forEach((s => s.addEventListener("change", (() => s.classList.remove("au-falta")))));
+  AUD.el.querySelectorAll("#auTBody .t-obs-p").forEach((p => p.addEventListener("change", (() => {
+   const o = p.closest(".au-tp").querySelector(".t-obs");
+   if (p.value) o.value = p.value;
+  }))));
   AUD.el.querySelectorAll("#auTBody .t-cartas").forEach((i => i.oninput = () => {
    const tr = i.closest("[data-perfil]");
    if (i.value !== "" && Number(i.value) >= C.meta) tr.querySelector(".t-motivo").value = "";
@@ -20633,4 +20637,4 @@ const AV = {
 </script>
 </body>
 </html>
-<!-- var HUELLA = '8f058285ab06' -->
+<!-- var HUELLA = 'd72bfc0f27d8' -->
