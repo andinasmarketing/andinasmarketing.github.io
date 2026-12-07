@@ -24,7 +24,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycby3GwgzMEi7DcXUkfCtX9J
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "ce348a674e6e";
+ var HUELLA = "95cb4abfb232";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -18344,6 +18344,7 @@ const evDato = a => ({
   return ultimo;
  }
  async function evRevisar(a, E) {
+  if (navigator.onLine === false) return "No hay internet. Sin conexión no se pueden subir evidencias: revisa tu internet y vuelve a intentarlo.";
   if (!a || !a.esImg) return null;
   if (!a.w0 || !a.h0) return "No se pudo leer esa imagen. Súbela como captura de pantalla normal (PNG o JPG).";
   const r = a.w0 / a.h0;
@@ -18354,7 +18355,7 @@ const evDato = a => ({
   try {
    f = await evReloj(a);
   } catch (er) {
-   return null;      // el lector de la hora no cargó (sin internet o bloqueado): no se frena el trabajo
+   return navigator.onLine === false ? "No hay internet. Sin conexión no se pueden subir evidencias: revisa tu internet y vuelve a intentarlo." : "No cargó el lector de la fecha y la hora. Revisa tu internet, recarga la página y vuelve a subir la captura.";
   }
   if (!f || !f.hora) return "No se pudo leer la fecha y la hora del computador en la barra de tareas (abajo a la derecha). La captura debe ser de la pantalla completa, con la barra de Windows visible y sin taparla.";
   const hoy = new Date, ayer = new Date(hoy.getTime() - 864e5), es = x => f.d === x.getDate() && f.m === x.getMonth() + 1 && f.y === x.getFullYear();
@@ -18504,6 +18505,7 @@ const evDato = a => ({
     detalle: "Cubrió de " + h12(cDesde) + " a " + h12(cHasta) + ". Razón: " + cRazon
    });
   }
+  if (navigator.onLine === false) return audMsg("mal", "No hay internet: no se guardó nada. Revisa tu conexión y vuelve a intentarlo.");
   if (AUD.ev.cargando) return audMsg("mal", "Espera a que terminen de cargar las evidencias.");
   if (AUD.ev.total || AUD.ev.soportes.length) base.evidencias = {
    total: AUD.ev.total ? evDato(AUD.ev.total) : null,
@@ -20513,6 +20515,26 @@ const AV = {
     var ref = v.querySelector('.volver-proy'); if (ref) ref.insertAdjacentElement('afterend', d); else v.insertBefore(d, v.firstChild); }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poner); else poner();
 })();</script>
+<script>
+(function () {
+ function aviso() {
+  var b = document.getElementById("sinNetAviso");
+  if (navigator.onLine === false) {
+   if (!b) {
+    b = document.createElement("div");
+    b.id = "sinNetAviso";
+    b.setAttribute("role", "alert");
+    b.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:100000;background:#B3312A;color:#fff;text-align:center;padding:10px 14px;font:600 14px/1.4 system-ui,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.4)";
+    b.textContent = "⚠ No hay conexión a internet. No se está guardando nada: revisa tu internet antes de seguir.";
+    document.body.appendChild(b);
+   }
+  } else if (b) b.remove();
+ }
+ window.addEventListener("offline", aviso);
+ window.addEventListener("online", aviso);
+ aviso();
+})();
+</script>
 </body>
 </html>
-<!-- var HUELLA = 'ce348a674e6e' -->
+<!-- var HUELLA = '95cb4abfb232' -->
