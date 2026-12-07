@@ -24,7 +24,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycby3GwgzMEi7DcXUkfCtX9J
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "cf6a3669a563";
+ var HUELLA = "649f079390b9";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -4036,6 +4036,7 @@ function sgProdCargar(forzar) {
     error: "Respuesta no válida."
    };
   }
+  if (d && d.ok && d.turnos) d.turnos = d.turnos.filter((t => t.f >= a || t.jor === "NOCHE" && t.fin < t.ini));
   PROD.d = d;
   PROD.t = Date.now();
   if (SEGMON.tab === "prod") sgProdRender();
@@ -4057,7 +4058,7 @@ function sgProdCargar(forzar) {
  google.script.run.withFailureHandler((e => fin({
   ok: false,
   error: e && e.message
- }))).withSuccessHandler(fin).productividadMonitores(clave, a, b);
+ }))).withSuccessHandler(fin).productividadMonitores(clave, ymdMas(a, -1), b);
  return true;
 }
 
@@ -20559,4 +20560,4 @@ const AV = {
 </script>
 </body>
 </html>
-<!-- var HUELLA = 'cf6a3669a563' -->
+<!-- var HUELLA = '649f079390b9' -->
