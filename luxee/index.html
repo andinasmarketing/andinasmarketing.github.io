@@ -24,7 +24,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycby3GwgzMEi7DcXUkfCtX9J
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "95cb4abfb232";
+ var HUELLA = "52afee06d08b";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -3748,12 +3748,34 @@ function sgNovCargar(forzar) {
   ok: false,
   error: "La auditoría no está disponible en esta página."
  });
- window.audLlamar("audHistorial", [ window.claveSup && window.claveSup() || clave, {
+ // El servidor puede devolver solo lo más reciente cuando el rango es grande: se vuelve a pedir lo anterior hasta completar el rango y se juntan sin repetir.
+ const clv0 = window.claveSup && window.claveSup() || clave, todas = {};
+ let primera = null;
+ const minFecha = () => Object.keys(todas).reduce(((m0, k) => !todas[k].fecha || m0 && m0 <= todas[k].fecha ? m0 : todas[k].fecha), "");
+ const pedir = (hasta, vuelta) => window.audLlamar("audHistorial", [ clv0, {
   desde: a,
-  hasta: b,
+  hasta: hasta,
   monitor: mon,
   todo: true
- } ]).then(fin).catch((er => fin({
+ } ]).then((d => {
+  if (!d || d.ok === false || !d.filas) return primera ? finMezcla() : d;
+  if (!primera) primera = d;
+  const n0 = Object.keys(todas).length;
+  d.filas.forEach(((r, i) => {
+   todas[r.fila ? "f" + r.fila : "i" + hasta + "_" + i] = r;
+  }));
+  const min = minFecha(), nuevas = Object.keys(todas).length - n0;
+  if (min && min >= a && nuevas > 0 && d.filas.length >= 40 && vuelta < 12) return pedir(min, vuelta + 1);
+  return finMezcla();
+ }));
+ const finMezcla = () => {
+  const L = Object.keys(todas).map((k => todas[k]));
+  return Object.assign({}, primera, {
+   filas: L,
+   total: L.length
+  });
+ };
+ pedir(b, 0).then(fin).catch((er => fin({
   ok: false,
   error: er.message
  })));
@@ -20537,4 +20559,4 @@ const AV = {
 </script>
 </body>
 </html>
-<!-- var HUELLA = '95cb4abfb232' -->
+<!-- var HUELLA = '52afee06d08b' -->
