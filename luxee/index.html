@@ -24,7 +24,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycby3GwgzMEi7DcXUkfCtX9J
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "14a4512e2c76";
+ var HUELLA = "7274484cc53d";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -200,6 +200,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycby3GwgzMEi7DcXUkfCtX9J
 <button type="button" role="tab" id="navPtsGen" aria-selected="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>Panel de puntos</button>
 <button type="button" role="tab" id="navSegMon" aria-selected="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l2 2 4-4"/><rect x="4" y="4" width="16" height="16" rx="3"/></svg>Seguimiento a monitores</button>
 <button type="button" role="tab" id="navAud" aria-selected="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l1 2h3v14H5V6h3z"/><path d="M9 12l2 2 4-4"/></svg>Auditoría</button>
+<button type="button" id="navPedirPts" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>Pedir revisión por puntos</button>
 <button type="button" role="tab" id="navAsis" aria-selected="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/><path d="M16 11l2 2 4-4"/></svg>Asistencia</button>
 <button type="button" role="tab" id="navNov" aria-selected="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Novedades</button>
 <button type="button" role="tab" id="navTar" aria-selected="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9l1.5 1.5L12 8M8 15l1.5 1.5L12 14M14 9h3M14 15h3"/></svg>Tareas de LUXEE</button>
@@ -20218,6 +20219,92 @@ const AV = {
  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", conectarNavAud); else conectarNavAud();
 })();
 
+/* ===== Pedir revisión por puntos: acceso en la barra lateral + recordatorio grande 15 min antes de terminar el turno del supervisor ===== */
+(function() {
+ const $ = id => document.getElementById(id);
+ function abrirPedir() {
+  const nav = $("navAud");
+  if (!nav) return;
+  nav.click();
+  let n = 0;
+  const t = setInterval((() => {
+   const pb = $("audPedirBtn");
+   n++;
+   if (pb && typeof pb.onclick === "function" && !pb.hidden && pb.offsetParent !== null) {
+    clearInterval(t);
+    pb.click();
+   } else if (n > 60) clearInterval(t);
+  }), 150);
+ }
+ window.abrirPedirPuntos = abrirPedir;
+ function esSup() {
+  try {
+   return !!clave && ROL === "sup" && !!supNombre;
+  } catch (e) {
+   return false;
+  }
+ }
+ function verBoton() {
+  const b = $("navPedirPts"), nav = $("navAud");
+  if (!b) return;
+  b.hidden = !(esSup() && nav && getComputedStyle(nav).display !== "none" && !nav.hidden);
+ }
+ function recordar() {
+  if (!esSup() || $("ppRec")) return;
+  const nav = $("navAud");
+  if (!nav || getComputedStyle(nav).display === "none") return;
+  let h = 0;
+  try {
+   h = supHasta();
+  } catch (e) {}
+  if (!h) return;
+  const fin = h - 15 * 6e4, ahora = Date.now();
+  if (ahora < fin - 15 * 6e4 || ahora >= h) return;
+  const k = "pp_rec_" + fin;
+  try {
+   if (sessionStorage.getItem(k)) return;
+  } catch (e) {}
+  const hm = ms => {
+   const d = new Date(ms);
+   return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+  };
+  const o = document.createElement("div");
+  o.id = "ppRec";
+  o.setAttribute("role", "alertdialog");
+  o.setAttribute("aria-modal", "true");
+  o.setAttribute("aria-labelledby", "ppRecT");
+  o.innerHTML = '<div class="pp-c"><div class="pp-ic" aria-hidden="true">★</div><h2 id="ppRecT">Antes de irte: pide la revisión por puntos</h2><p>Tu turno termina a las <b>' + hm(fin) + "</b>. Deja pedida la <b>revisión por puntos</b> para que los monitores la hagan. Si no la pides, no queda nada por revisar de tu turno.</p>" + '<div class="pp-b"><button type="button" class="btn" id="ppRecIr">Pedir revisión por puntos ahora</button><button type="button" class="btn ghost" id="ppRecYa">Ya la pedí</button></div></div>';
+  document.body.appendChild(o);
+  const cerrar = () => {
+   try {
+    sessionStorage.setItem(k, "1");
+   } catch (e) {}
+   o.remove();
+  };
+  $("ppRecIr").onclick = () => {
+   cerrar();
+   abrirPedir();
+  };
+  $("ppRecYa").onclick = cerrar;
+  $("ppRecIr").focus();
+ }
+ const st = document.createElement("style");
+ st.textContent = "#ppRec{position:fixed;inset:0;z-index:99990;background:rgba(10,10,12,.72);display:flex;align-items:center;justify-content:center;padding:18px}#ppRec .pp-c{background:#fff;color:#15161A;border-radius:22px;border:3px solid #C9A227;max-width:620px;width:100%;padding:34px 30px;text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.45)}#ppRec .pp-ic{font-size:54px;line-height:1;color:#C9A227;margin-bottom:8px}#ppRec h2{font-size:28px;line-height:1.2;margin:0 0 12px;text-wrap:balance}#ppRec p{font-size:17px;line-height:1.5;margin:0 0 22px;color:#3a3b40}#ppRec .pp-b{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}#ppRec .pp-b .btn{font-size:16px;padding:12px 20px}";
+ document.head.appendChild(st);
+ const ini = () => {
+  const b = $("navPedirPts");
+  if (b) b.onclick = abrirPedir;
+  verBoton();
+  setInterval((() => {
+   try {
+    verBoton();
+    recordar();
+   } catch (e) {}
+  }), 5e3);
+ };
+ if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ini); else ini();
+})();
+
 /* ================== Listas con buscador ==================
    Cualquier lista desplegable de la página con 7 opciones o más se abre con una casilla para buscar escribiendo
    (sin tildes ni mayúsculas). La lista original sigue ahí: se cambia su valor y avisa del cambio, así todo lo demás funciona igual.
@@ -20730,4 +20817,4 @@ const AV = {
 </script>
 </body>
 </html>
-<!-- var HUELLA = '14a4512e2c76' -->
+<!-- var HUELLA = '7274484cc53d' -->
