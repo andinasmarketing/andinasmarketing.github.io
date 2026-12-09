@@ -24,7 +24,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycby3GwgzMEi7DcXUkfCtX9J
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "7b5c17cddfa0";
+ var HUELLA = "359827d57459";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -4066,6 +4066,52 @@ function sgNovEnlazar(c) {
 (() => {
  const st = document.createElement("style");
  st.textContent = ".nvm-mes{border:1px solid #E4E2DA;border-radius:12px;margin:0 0 10px;padding:0 12px 4px;background:#fff}.nvm-mh{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:12px 2px;cursor:pointer;font-size:15px}.nvm-mh b{font-weight:750}.nvm-mh span{font-size:12.5px;color:#6B6B66}.nvm-mh b::before,.nvm-dh b::before{content:'\\25B8';display:inline-block;margin-right:8px;transition:transform .15s}.nvm-mes.ab>.nvm-mh b::before,.nvm-dh.ab b::before{transform:rotate(90deg)}.nvm-dh{font:inherit;width:100%;box-sizing:border-box;cursor:pointer;border:0;border-bottom:1px solid var(--line);text-align:left;background:none;color:inherit}.nvm-dh:hover,.nvm-mh:hover{background:#F6F5F0}.nvm-mh:focus-visible,.nvm-dh:focus-visible{outline:2px solid #C9A227;outline-offset:2px}";
+ document.head.appendChild(st);
+})();
+
+window.NV_MESAB = window.NV_MESAB || {};
+
+function nvPorMes(id, fechas, filas, cols, sing, plur) {
+ const MESN = [ "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre" ];
+ const orden = [], cnt = {};
+ fechas.forEach((f0 => {
+  const m = String(f0 || "").slice(0, 7);
+  if (orden.indexOf(m) < 0) orden.push(m);
+  cnt[m] = (cnt[m] || 0) + 1;
+ }));
+ let h = "";
+ orden.forEach(((m, i) => {
+  const k = id + "|" + m, ab = window.NV_MESAB[k] !== undefined ? window.NV_MESAB[k] : i === 0;
+  h += '<tr class="nv-mesh' + (ab ? " ab" : "") + '" data-nvmk="' + k + '" tabindex="0" role="button" aria-expanded="' + ab + '"><td colspan="' + cols + '"><b>' + (MESN[Number(m.slice(5)) - 1] || "Sin fecha") + " " + m.slice(0, 4) + "</b><span>" + cnt[m] + " " + (cnt[m] === 1 ? sing : plur) + "</span></td></tr>";
+  fechas.forEach(((f0, j) => {
+   if (String(f0 || "").slice(0, 7) === m) h += String(filas[j]).replace(/^<tr/, '<tr data-nvmf="' + k + '"' + (ab ? "" : " hidden"));
+  }));
+ }));
+ return h;
+}
+
+(() => {
+ const alternar = tr => {
+  const k = tr.dataset.nvmk, ab = !tr.classList.contains("ab");
+  window.NV_MESAB[k] = ab;
+  tr.classList.toggle("ab", ab);
+  tr.setAttribute("aria-expanded", String(ab));
+  tr.parentElement.querySelectorAll('tr[data-nvmf="' + k + '"]').forEach((r => r.hidden = !ab));
+ };
+ document.addEventListener("click", (e => {
+  const tr = e.target && e.target.closest ? e.target.closest("tr.nv-mesh") : null;
+  if (tr) alternar(tr);
+ }));
+ document.addEventListener("keydown", (e => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  const tr = e.target && e.target.classList && e.target.classList.contains("nv-mesh") ? e.target : null;
+  if (tr) {
+   e.preventDefault();
+   alternar(tr);
+  }
+ }));
+ const st = document.createElement("style");
+ st.textContent = "tr.nv-mesh{cursor:pointer}tr.nv-mesh td{background:#F3F1EA;padding:10px 12px;font-size:14px;border-top:2px solid #E0DCCB}tr.nv-mesh:hover td{background:#ECE8DA}tr.nv-mesh b{font-weight:750}tr.nv-mesh b::before{content:'\\25B8';display:inline-block;margin-right:8px;transition:transform .15s}tr.nv-mesh.ab b::before{transform:rotate(90deg)}tr.nv-mesh span{margin-left:10px;font-size:12.5px;color:#6B6B66}tr.nv-mesh:focus-visible td{outline:2px solid #C9A227;outline-offset:-2px}";
  document.head.appendChild(st);
 })();
 
@@ -9911,13 +9957,13 @@ function renderNovedades() {
   const sj = AUS.filter((a => !a[2])).length;
   h += cab("nv-aus", "Ausencias", AUS.length ? cuenta(AUS.length, "ausencia", "ausencias") + (sj ? ' · <span class="mal">' + sj + " sin justificar</span>" : "") : "", "Días en que un operador faltó (de los últimos 60 días). Si no está justificada, pierde su descanso; si la justificas, lo recupera. En los dos casos el horario de su grupo se acomoda solo. Se guardan en la pestaña AUSENCIAS del archivo de horarios.");
  }
- if (!AUS.length) h += '<div class="state" style="padding:18px 0">No hay ausencias anotadas. Para anotar una, elige "Ausencia" arriba.</div>'; else h += '<div class="table-scroll"><table class="sr-t"><thead><tr><th>Fecha</th><th>Operador</th><th>Grupo</th><th>Estado</th>' + (window.ES_PRIME !== false ? "<th>Horas por reponer</th>" : "") + "<th>Cómo quedó el horario</th><th></th></tr></thead><tbody>" + AUS.map(((a, i) => "<tr><td>" + DSEM[new Date(a[0] + "T12:00:00").getDay()] + " " + fe(a[0]) + '</td><td class="name"><b>' + esc(titulo(a[1])) + "</b></td><td>" + esc(titulo(grupoDe(a[1], a[0]))) + "</td>" + '<td style="white-space:normal;min-width:150px">' + (a[2] ? '<span class="rv-pill info">Justificada</span>' + (a[5] || a[4] ? '<div class="aus-por"><small>' + (a[5] ? "Por <b>" + esc(a[5]) + "</b>" + (a[6] ? " · " + esc(a[6]) : "") : "") + "</small>" + (a[4] ? '<small class="aus-mot">«' + esc(a[4]) + "»</small>" : "") + "</div>" : "") : '<span class="rv-pill accion">Sin justificar</span>') + "</td>" + (window.ES_PRIME !== false ? '<td style="white-space:normal;min-width:170px">' + horasCelda(a) + "</td>" : "") + '<td style="white-space:normal;min-width:200px;max-width:340px"><small>' + esc(a[3] || "—") + "</small></td>" + '<td style="white-space:nowrap"><button type="button" class="sr-x" data-au="' + i + '" data-ac="' + (a[2] ? "injustificar" : "justificar") + '">' + (a[2] ? "Quitar justificación" : "Justificar") + '</button> <button type="button" class="sr-x" data-au="' + i + '" data-ac="quitar">Quitar</button></td></tr>')).join("") + "</tbody></table></div>";
+ if (!AUS.length) h += '<div class="state" style="padding:18px 0">No hay ausencias anotadas. Para anotar una, elige "Ausencia" arriba.</div>'; else h += '<div class="table-scroll"><table class="sr-t"><thead><tr><th>Fecha</th><th>Operador</th><th>Grupo</th><th>Estado</th>' + (window.ES_PRIME !== false ? "<th>Horas por reponer</th>" : "") + "<th>Cómo quedó el horario</th><th></th></tr></thead><tbody>" + nvPorMes("aus", AUS.map((a => a[0])), AUS.map(((a, i) => "<tr><td>" + DSEM[new Date(a[0] + "T12:00:00").getDay()] + " " + fe(a[0]) + '</td><td class="name"><b>' + esc(titulo(a[1])) + "</b></td><td>" + esc(titulo(grupoDe(a[1], a[0]))) + "</td>" + '<td style="white-space:normal;min-width:150px">' + (a[2] ? '<span class="rv-pill info">Justificada</span>' + (a[5] || a[4] ? '<div class="aus-por"><small>' + (a[5] ? "Por <b>" + esc(a[5]) + "</b>" + (a[6] ? " · " + esc(a[6]) : "") : "") + "</small>" + (a[4] ? '<small class="aus-mot">«' + esc(a[4]) + "»</small>" : "") + "</div>" : "") : '<span class="rv-pill accion">Sin justificar</span>') + "</td>" + (window.ES_PRIME !== false ? '<td style="white-space:normal;min-width:170px">' + horasCelda(a) + "</td>" : "") + '<td style="white-space:normal;min-width:200px;max-width:340px"><small>' + esc(a[3] || "—") + "</small></td>" + '<td style="white-space:nowrap"><button type="button" class="sr-x" data-au="' + i + '" data-ac="' + (a[2] ? "injustificar" : "justificar") + '">' + (a[2] ? "Quitar justificación" : "Justificar") + '</button> <button type="button" class="sr-x" data-au="' + i + '" data-ac="quitar">Quitar</button></td></tr>')), window.ES_PRIME !== false ? 7 : 6, "ausencia", "ausencias") + "</tbody></table></div>";
  h += "</section>";
  if (window.ES_PRIME !== false) {
   const INC = turnosIncompletos();
   const pend = INC.filter((x => !(deudasOp(x.o)["inc:" + x.f] || {}).listo)).length;
   h += cab("nv-inc", "Turnos incompletos", INC.length ? cuenta(INC.length, "turno", "turnos") + (pend ? ' · <span class="mal">' + pend + " sin reponer</span>" : " · todos repuestos") : "", "No vino a su hora (por ejemplo vino de día en vez de noche) y se fue sin completar las horas de su turno. Lo que le faltó lo debe reponer: se va descontando con lo que trabaje de más después (en su descanso, fuera de su horario o quedándose más tiempo). De los últimos 35 días.");
-  if (!INC.length) h += '<div class="state" style="padding:18px 0">No hay turnos incompletos.</div>'; else h += '<div class="table-scroll"><table class="sr-t"><thead><tr><th>Fecha</th><th>Operador</th><th>Grupo</th><th>Su turno</th><th>Vino</th><th>Horas por reponer</th></tr></thead><tbody>' + INC.map((x => {
+  if (!INC.length) h += '<div class="state" style="padding:18px 0">No hay turnos incompletos.</div>'; else h += '<div class="table-scroll"><table class="sr-t"><thead><tr><th>Fecha</th><th>Operador</th><th>Grupo</th><th>Su turno</th><th>Vino</th><th>Horas por reponer</th></tr></thead><tbody>' + nvPorMes("inc", INC.map((x => x.f)), INC.map((x => {
    const r = deudasOp(x.o)["inc:" + x.f] || {
     debe: Math.round(x.falta / 6) / 10,
     lleva: 0,
@@ -9925,7 +9971,7 @@ function renderNovedades() {
     piezas: []
    }, falta = Math.round((r.debe - r.lleva) * 10) / 10;
    return "<tr><td>" + DSEM[new Date(x.f + "T12:00:00").getDay()] + " " + fe(x.f) + '</td><td class="name"><b>' + esc(titulo(x.o)) + "</b></td><td>" + esc(titulo(x.g)) + "</td>" + "<td>" + hmDe(x.S) + " – " + hmDe(x.E) + "</td><td>" + hmDe(x.ent) + " – " + hmDe(x.sal) + ' <small style="color:var(--faint)">(' + horasTxt(Math.round((x.sal - x.ent) / 6) / 10) + " de " + horasTxt(Math.round((x.E - x.S) / 6) / 10) + ")</small></td>" + '<td style="white-space:normal;min-width:190px">' + (r.listo ? '<span class="rv-pill ok">✓ Ya repuso las ' + horasTxt(r.debe) + "</span>" : '<span class="rv-pill aviso">Debe ' + horasTxt(falta) + "</span>" + (r.lleva ? " <small>de " + horasTxt(r.debe) + "</small>" : "")) + (r.piezas.length ? '<div class="nv-rep">' + r.piezas.map((p => "<span>" + DSEMLARGO(p.d).slice(0, 3).toLowerCase() + " " + p.d.slice(8) + "/" + p.d.slice(5, 7) + " · <b>" + horasTxt(p.h) + "</b> <small>(" + esc(p.ses) + ")</small></span>")).join("") + "</div>" : "") + "</td></tr>";
-  })).join("") + "</tbody></table></div>";
+  })), 6, "turno", "turnos") + "</tbody></table></div>";
   h += "</section>";
  }
  if (window.ES_PRIME !== false && QN === "mon") {
@@ -20684,4 +20730,4 @@ const AV = {
 </script>
 </body>
 </html>
-<!-- var HUELLA = '7b5c17cddfa0' -->
+<!-- var HUELLA = '359827d57459' -->
