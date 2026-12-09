@@ -40,7 +40,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycbwPNWI_lbA2wCkYpPwyY8a
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "693fc9a9f6a2";
+ var HUELLA = "7ee0c2f4e5ea";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -20265,8 +20265,10 @@ const AV = {
   if (!b) return;
   b.hidden = !(esSup() && nav && getComputedStyle(nav).display !== "none" && !nav.hidden);
  }
+ let revisando = false;
+ const norm1 = x => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().trim().split(" ")[0];
  function recordar() {
-  if (!esSup() || $("ppRec")) return;
+  if (!esSup() || $("ppRec") || revisando) return;
   const nav = $("navAud");
   if (!nav || getComputedStyle(nav).display === "none") return;
   let h = 0;
@@ -20277,32 +20279,51 @@ const AV = {
   const fin = h - 15 * 6e4, ahora = Date.now();
   if (ahora < fin - 15 * 6e4 || ahora >= h) return;
   const k = "pp_rec_" + fin;
+  let v = "";
   try {
-   if (sessionStorage.getItem(k)) return;
+   v = sessionStorage.getItem(k) || "";
   } catch (e) {}
-  const hm = ms => {
-   const d = new Date(ms);
-   return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
-  };
-  const o = document.createElement("div");
-  o.id = "ppRec";
-  o.setAttribute("role", "alertdialog");
-  o.setAttribute("aria-modal", "true");
-  o.setAttribute("aria-labelledby", "ppRecT");
-  o.innerHTML = '<div class="pp-c"><div class="pp-ic" aria-hidden="true">★</div><h2 id="ppRecT">Antes de irte: pide la revisión por puntos</h2><p>Tu turno termina a las <b>' + hm(fin) + "</b>. Deja pedida la <b>revisión por puntos</b> para que los monitores la hagan. Si no la pides, no queda nada por revisar de tu turno.</p>" + '<div class="pp-b"><button type="button" class="btn" id="ppRecIr">Pedir revisión por puntos ahora</button><button type="button" class="btn ghost" id="ppRecYa">Ya la pedí</button></div></div>';
-  document.body.appendChild(o);
-  const cerrar = () => {
+  if (v === "ok" || Number(v) > ahora) return;
+  const guardar = x => {
    try {
-    sessionStorage.setItem(k, "1");
+    sessionStorage.setItem(k, x);
    } catch (e) {}
-   o.remove();
   };
-  $("ppRecIr").onclick = () => {
-   cerrar();
-   abrirPedir();
+  const mostrar = () => {
+   if ($("ppRec")) return;
+   const hm = ms => {
+    const d = new Date(ms);
+    return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+   };
+   const o = document.createElement("div");
+   o.id = "ppRec";
+   o.setAttribute("role", "alertdialog");
+   o.setAttribute("aria-modal", "true");
+   o.setAttribute("aria-labelledby", "ppRecT");
+   o.innerHTML = '<div class="pp-c"><div class="pp-ic" aria-hidden="true">★</div><h2 id="ppRecT">No has pedido la revisión por puntos</h2><p>Tu turno termina a las <b>' + hm(fin) + "</b> y en este turno todavía no has pedido la <b>revisión por puntos</b>. Pídela antes de irte para que los monitores la hagan.</p>" + '<div class="pp-b"><button type="button" class="btn" id="ppRecIr">Pedir revisión por puntos ahora</button><button type="button" class="btn ghost" id="ppRecYa">Recordármelo en 5 minutos</button></div></div>';
+   document.body.appendChild(o);
+   const cerrar = () => {
+    guardar(String(Date.now() + 5 * 6e4));
+    o.remove();
+   };
+   $("ppRecIr").onclick = () => {
+    cerrar();
+    abrirPedir();
+   };
+   $("ppRecYa").onclick = cerrar;
+   $("ppRecIr").focus();
   };
-  $("ppRecYa").onclick = cerrar;
-  $("ppRecIr").focus();
+  if (typeof window.audLlamar !== "function") return mostrar();
+  revisando = true;
+  window.audLlamar("audPuntosPendientes", [ clave ]).then((d => {
+   revisando = false;
+   const yo = norm1(supNombre), desde = fin - 12.5 * 36e5;
+   const ya = ((d && d.pendientes || []).concat(d && d.hechas || [])).some((x => x.pedido && x.pedido >= desde && norm1(x.supervisor) === yo));
+   if (ya) guardar("ok"); else mostrar();
+  })).catch((() => {
+   revisando = false;
+   mostrar();
+  }));
  }
  const st = document.createElement("style");
  st.textContent = "#ppRec{position:fixed;inset:0;z-index:99990;background:rgba(10,10,12,.72);display:flex;align-items:center;justify-content:center;padding:18px}#ppRec .pp-c{background:#fff;color:#15161A;border-radius:22px;border:3px solid #C9A227;max-width:620px;width:100%;padding:34px 30px;text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.45)}#ppRec .pp-ic{font-size:54px;line-height:1;color:#C9A227;margin-bottom:8px}#ppRec h2{font-size:28px;line-height:1.2;margin:0 0 12px;text-wrap:balance}#ppRec p{font-size:17px;line-height:1.5;margin:0 0 22px;color:#3a3b40}#ppRec .pp-b{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}#ppRec .pp-b .btn{font-size:16px;padding:12px 20px}";
@@ -20818,4 +20839,4 @@ const AV = {
 </script>
 </body>
 </html>
-<!-- var HUELLA = '693fc9a9f6a2' -->
+<!-- var HUELLA = '7ee0c2f4e5ea' -->
