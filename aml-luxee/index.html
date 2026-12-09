@@ -24,7 +24,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycbz2wbmC08tGISs2V011Vr0
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "8f8a2303302b";
+ var HUELLA = "208db1e829bc";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -3394,7 +3394,7 @@ function sgRango() {
  const h = sgHoyYmd(), p = SEGMON.per;
  if (p === "todo") return null;
  if (p === "filtros") {
-  const mf = typeof DATA !== "undefined" && DATA.mesPorClave && F.mes ? DATA.mesPorClave[F.mes] : null;
+  const mf = typeof DATA !== "undefined" && DATA && DATA.mesPorClave && F.mes ? DATA.mesPorClave[F.mes] : null;
   if (!mf) return null;
   const pre = mf.anio + "-" + ("0" + mf.mes).slice(-2) + "-";
   return F.dia ? [ pre + ("0" + F.dia).slice(-2), pre + ("0" + F.dia).slice(-2) ] : [ pre + "01", pre + ("0" + mf.diasMes).slice(-2) ];
@@ -3956,14 +3956,24 @@ function sgNovRender() {
   sgNovEnlazar(c);
   return;
  }
- let dia = "";
- h += '<div class="nvm-list">' + ver.slice(0, NOVM.ver).map((x => {
-  let out = "";
-  if (x.fecha !== dia) {
-   dia = x.fecha;
-   const n = ver.filter((y => y.fecha === dia)).reduce(((a0, y) => a0 + (y.filas ? y.filas.length : 1)), 0);
-   out += '<div class="nvm-dia"><b>' + fe(dia) + "</b><span>" + n + (n === 1 ? " registro" : " registros") + "</span></div>";
+ const ordenD = [], cntD = {}, itD = {};
+ NOVM.abM = NOVM.abM || {};
+ NOVM.abD = NOVM.abD || {};
+ ver.slice(0, NOVM.ver).forEach((x => {
+  if (!itD[x.fecha]) {
+   itD[x.fecha] = [];
+   ordenD.push(x.fecha);
   }
+  cntD[x.fecha] = (cntD[x.fecha] || 0) + (x.filas ? x.filas.length : 1);
+  itD[x.fecha].push(x);
+ }));
+ const ordenM = [];
+ ordenD.forEach((f0 => {
+  if (ordenM.indexOf(f0.slice(0, 7)) < 0) ordenM.push(f0.slice(0, 7));
+ }));
+ const MESN = [ "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre" ];
+ const pintaItem = x => {
+  let out = "";
   const tp = tipo(x.clase), quien = String(x.auditor || "").split(", ").map(nomDe).join(" y "), hora = x.filas ? x.h0 && x.h0 !== x.hora ? x.h0 + "–" + x.hora : x.hora : x.hora;
   const meta = '<span class="nvm-q">' + esc(quien) + "</span>" + (hora ? " · " + esc(hora) : ' · <span title="Se anotó en la hoja, no en la página">sin hora</span>') + (x.turno ? " · turno " + esc((JL[J.indexOf(x.turno)] || T(x.turno)).toLowerCase()) : "");
   if (x.dig) {
@@ -3991,6 +4001,14 @@ function sgNovRender() {
    out += '<div class="nvm-it" style="--c:' + tp[2] + '"><span class="nvm-ic" aria-hidden="true">' + tp[3] + '</span><div class="nvm-b"><div class="nvm-t"><b>' + esc(frase(tit) || tp[1]) + '</b><span class="nvm-p">' + tp[1] + " · fila " + x.fila + "</span></div>" + '<div class="nvm-m">' + meta + (x.perfil ? " · perfil <b>" + esc(T(x.perfil)) + "</b>" : "") + (x.operador && !/^(CONTINGENCIA|MULTIMEDIA)$/i.test(x.operador) ? " · operador <b>" + esc(T(x.operador)) + "</b>" : "") + "</div>" + (x.observacion ? '<p class="nvm-d">' + esc(x.observacion.charAt(0).toUpperCase() + x.observacion.slice(1)) + "</p>" : "") + (pie ? '<div class="nvm-r">' + pie + "</div>" : "") + "</div></div>";
   }
   return out;
+ };
+ h += '<div class="nvm-list">' + ordenM.map(((m, i) => {
+  const dias = ordenD.filter((f0 => f0.slice(0, 7) === m)), nM = dias.reduce(((a0, f0) => a0 + cntD[f0]), 0);
+  const abM = NOVM.abM[m] !== undefined ? NOVM.abM[m] : i === 0 || !!NOVM.q;
+  return '<div class="nvm-mes' + (abM ? " ab" : "") + '"><button type="button" class="nvm-mh" data-nvmes="' + m + '" aria-expanded="' + abM + '"><b>' + MESN[Number(m.slice(5)) - 1] + " " + m.slice(0, 4) + "</b><span>" + fmt.format(nM) + (nM === 1 ? " registro" : " registros") + " · " + dias.length + (dias.length === 1 ? " día" : " días") + "</span></button>" + (abM ? dias.map(((f0, j) => {
+   const abD = NOVM.abD[f0] !== undefined ? NOVM.abD[f0] : i === 0 && j === 0 || !!NOVM.q, n = cntD[f0];
+   return '<button type="button" class="nvm-dia nvm-dh' + (abD ? " ab" : "") + '" data-nvdia="' + f0 + '" aria-expanded="' + abD + '"><b>' + fe(f0) + "</b><span>" + n + (n === 1 ? " registro" : " registros") + "</span></button>" + (abD ? itD[f0].map(pintaItem).join("") : "");
+  })).join("") : "") + "</div>";
  })).join("") + "</div>" + (ver.length > NOVM.ver ? '<button type="button" class="btn ghost nvm-vm" id="nvmMas">Ver más (' + (ver.length - NOVM.ver) + " más)</button>" : "");
  c.innerHTML = h;
  sgNovEnlazar(c);
@@ -4005,6 +4023,14 @@ function sgNovEnlazar(c) {
  c.querySelectorAll("[data-nvm]").forEach((b => b.onclick = () => sgPonerMon(b.dataset.nvm)));
  c.querySelectorAll("[data-nva]").forEach((b => b.onclick = () => {
   NOVM.abiertos[b.dataset.nva] = !NOVM.abiertos[b.dataset.nva];
+  sgNovRender();
+ }));
+ c.querySelectorAll("[data-nvmes]").forEach((b => b.onclick = () => {
+  NOVM.abM[b.dataset.nvmes] = b.getAttribute("aria-expanded") !== "true";
+  sgNovRender();
+ }));
+ c.querySelectorAll("[data-nvdia]").forEach((b => b.onclick = () => {
+  NOVM.abD[b.dataset.nvdia] = b.getAttribute("aria-expanded") !== "true";
   sgNovRender();
  }));
  const m = document.getElementById("nvmMas");
@@ -4034,6 +4060,12 @@ function sgNovEnlazar(c) {
 (() => {
  const st = document.createElement("style");
  st.textContent = ".nvm-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:0 0 12px}.nvm-chips{display:flex;gap:6px;flex-wrap:wrap}" + ".nvm-chips button{font:inherit;font-size:13px;font-weight:650;border:1px solid var(--line);background:var(--surface,#fff);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;display:flex;align-items:center;gap:6px}.nvm-chips button i{width:9px;height:9px;border-radius:3px;display:inline-block}.nvm-chips button b{font-size:11.5px;color:var(--muted)}" + ".nvm-chips button[aria-pressed=true]{background:#15161A;color:#F6F1E4;border-color:#15161A}.nvm-chips button[aria-pressed=true] b{color:#C9A227}" + "#nvmQ{font:inherit;font-size:14px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface,#fff);color:var(--ink);min-width:240px;flex:0 1 320px}" + ".nvm-mons{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.nvm-mons button{font:inherit;border:1px solid var(--line);background:var(--surface,#fff);color:var(--ink);border-radius:14px;padding:8px 12px;cursor:pointer;display:grid;grid-template-columns:auto 1fr;column-gap:10px;text-align:left;align-items:center}.nvm-mons button:hover{border-color:var(--oro,#C9A227)}" + ".nvm-mons span{grid-row:span 2;width:32px;height:32px;border-radius:50%;background:#15161A;color:#C9A227;display:grid;place-items:center;font-weight:800;font-size:12px;text-transform:uppercase}.nvm-mons b{font-size:13.5px}.nvm-mons small{font-size:12px;color:var(--muted)}" + ".nvm-dia{display:flex;align-items:baseline;gap:10px;margin:16px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line)}.nvm-dia:first-child{margin-top:0}.nvm-dia b{font-size:15px}.nvm-dia span{font-size:12.5px;color:var(--muted)}" + ".nvm-list{display:flex;flex-direction:column;gap:8px}.nvm-it{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;background:var(--surface,#fff)}" + ".nvm-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);font-weight:800}.nvm-b{min-width:0;display:flex;flex-direction:column;gap:4px}" + ".nvm-t{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.nvm-t b{font-size:14.5px;line-height:1.3}.nvm-p{flex:none;font-size:11.5px;font-weight:700;color:var(--c)}" + ".nvm-m{font-size:13px;color:var(--muted)}.nvm-m .nvm-q{color:var(--ink);font-weight:700}.nvm-m b{color:var(--ink)}.nvm-d{margin:2px 0 0;font-size:13.5px;line-height:1.45;color:var(--ink);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}" + ".nvm-r{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--muted)}.nvm-r .ok{color:#17734B;font-weight:700}.nvm-r .no{color:#8a6510;font-weight:700}.nvm-r .ju{color:#3D6F82;font-weight:700}.nvm-r a{color:#8a6510;font-weight:700;text-decoration:none}.nvm-f{margin-left:auto;font-size:11.5px;opacity:.75}" + ".nvm-mas{font:inherit;font-size:12.5px;font-weight:700;border:0;background:none;color:#8a6510;cursor:pointer;padding:0}" + ".nvm-tt{display:flex;flex-direction:column;margin-top:6px;border-top:1px dashed var(--line);overflow:hidden}" + ".nvm-th,.nvm-tr{display:grid;grid-template-columns:minmax(100px,1.1fr) minmax(110px,1.2fr) 52px 92px 72px 78px 92px minmax(120px,2fr);gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}" + ".nvm-th{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}.nvm-tr span{color:var(--muted)}.nvm-tr em{font-style:normal;font-weight:800}.nvm-tr em.ok{color:#17734B}.nvm-tr em.no{color:#8a6510}.nvm-tr em.ju{color:#3D6F82}" + ".nvm-tr i{font-style:normal;font-weight:700;color:var(--ink)}.nvm-tr i.si{color:#17734B}.nvm-tr i.no{color:#8a6510}.nvm-tr i.nd{color:var(--muted);font-weight:500;opacity:.8}.nvm-tr small{color:var(--muted)}" + ".nvm-vm{display:block;margin:14px auto 0}" + "@media (max-width:640px){.nvm-mons{display:grid;grid-template-columns:1fr 1fr}.nvm-mons button{padding:6px 8px;column-gap:8px}.nvm-mons span{width:26px;height:26px;font-size:11px}#nvmQ{flex:1 1 100%;min-width:0}.nvm-it{grid-template-columns:1fr;padding:12px}.nvm-ic{display:none}.nvm-t{flex-direction:column;gap:2px}.nvm-th{display:none}.nvm-tr{grid-template-columns:1fr 1fr;gap:4px 10px;padding:10px 0}.nvm-tr>*:not(b){display:flex;gap:6px;align-items:baseline}.nvm-tr>[data-l]:not(b)::before{content:attr(data-l);font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase}.nvm-tr>b{grid-column:1/-1;font-size:14px}.nvm-tr>small{grid-column:1/-1}}";
+ document.head.appendChild(st);
+})();
+
+(() => {
+ const st = document.createElement("style");
+ st.textContent = ".nvm-mes{border:1px solid #E4E2DA;border-radius:12px;margin:0 0 10px;padding:0 12px 4px;background:#fff}.nvm-mh{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:12px 2px;cursor:pointer;font-size:15px}.nvm-mh b{font-weight:750}.nvm-mh span{font-size:12.5px;color:#6B6B66}.nvm-mh b::before,.nvm-dh b::before{content:'\\25B8';display:inline-block;margin-right:8px;transition:transform .15s}.nvm-mes.ab>.nvm-mh b::before,.nvm-dh.ab b::before{transform:rotate(90deg)}.nvm-dh{font:inherit;width:100%;box-sizing:border-box;cursor:pointer;border:0;border-bottom:1px solid var(--line);text-align:left;background:none;color:inherit}.nvm-dh:hover,.nvm-mh:hover{background:#F6F5F0}.nvm-mh:focus-visible,.nvm-dh:focus-visible{outline:2px solid #C9A227;outline-offset:2px}";
  document.head.appendChild(st);
 })();
 
@@ -20637,4 +20669,4 @@ const AV = {
 </script>
 </body>
 </html>
-<!-- var HUELLA = '8f8a2303302b' -->
+<!-- var HUELLA = '208db1e829bc' -->
