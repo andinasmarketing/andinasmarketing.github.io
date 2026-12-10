@@ -24,7 +24,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycbz2wbmC08tGISs2V011Vr0
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "024aa5998f2f";
+ var HUELLA = "555a61a23066";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -3775,11 +3775,15 @@ function sgNovRango() {
 
 function sgNovCargar(forzar) {
  const [a, b] = sgNovRango(), mon = SEGMON.mon ? nrm(SEGMON.mon).split(" ")[0] : "", k = a + "|" + b + "|" + mon;
- if (NOVM.cargando || !forzar && NOVM.k === k && NOVM.d) return;
+ if (NOVM.cargando && NOVM.k === k && !forzar || !forzar && NOVM.k === k && NOVM.d) return;
+ const tok = NOVM.tok = (NOVM.tok || 0) + 1;
  NOVM.cargando = true;
+ NOVM.desde = Date.now();
  NOVM.k = k;
+ NOVM.d = null;
  NOVM.ver = 3000;
  const fin = d => {
+  if (tok !== NOVM.tok) return;
   NOVM.cargando = false;
   NOVM.d = d || {
    ok: false
@@ -3862,7 +3866,16 @@ function sgNovRender() {
  const [a, b] = sgNovRango(), mon = SEGMON.mon ? nrm(SEGMON.mon).split(" ")[0] : "";
  if (NOVM.k !== a + "|" + b + "|" + mon || !NOVM.d) {
   sgNovCargar();
-  c.innerHTML = '<div class="state" style="padding:18px 0">Trayendo lo que registraron los monitores…</div>';
+  c.innerHTML = '<div class="state" style="padding:18px 0">Trayendo lo que registraron los monitores… <span id="nvmLento" hidden>Está tardando más de lo normal. <button type="button" class="btn ghost" id="nvmRe0">Intentar de nuevo</button></span></div>';
+  document.getElementById("nvmRe0").onclick = () => {
+   sgNovCargar(true);
+   sgNovRender();
+  };
+  clearTimeout(NOVM.tLento);
+  NOVM.tLento = setTimeout((() => {
+   const l = document.getElementById("nvmLento");
+   if (l) l.hidden = false;
+  }), Math.max(0, 25e3 - (Date.now() - (NOVM.desde || Date.now()))));
   return;
  }
  const d = NOVM.d;
@@ -20823,4 +20836,4 @@ const AV = {
 </script>
 </body>
 </html>
-<!-- var HUELLA = '024aa5998f2f' -->
+<!-- var HUELLA = '555a61a23066' -->
