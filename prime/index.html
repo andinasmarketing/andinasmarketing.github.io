@@ -40,7 +40,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycbwPNWI_lbA2wCkYpPwyY8a
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "257788caa0fc";
+ var HUELLA = "9bda00de33f6";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -17387,7 +17387,7 @@ let nCb = 0;
   s.src = window.AUD_URL + "?api=1&fn=" + encodeURIComponent(fn) + "&args=" + encodeURIComponent(JSON.stringify(args)) + "&cb=" + cb;
   document.head.appendChild(s);
  }
- function audLlamar(fn, args) {
+ function audLlamar1(fn, args, ms) {
   if (window.AUD_MOCK) return Promise.resolve().then((() => window.AUD_MOCK(fn, args)));
   if (!window.AUD_URL) return Promise.reject(new Error("La auditoría todavía no está conectada con la hoja REGISTROS AUDITORIA."));
   return new Promise(((resolver, rechazar) => {
@@ -17399,7 +17399,7 @@ let nCb = 0;
    };
    const ctl = window.AbortController ? new AbortController : null, tm = setTimeout((() => {
     if (ctl) ctl.abort();
-   }), 15e4);
+   }), ms || 15e4);
    fetch(window.AUD_URL, {
     method: "POST",
     redirect: "follow",
@@ -17422,6 +17422,16 @@ let nCb = 0;
     if (er && er.name === "AbortError") rechazar(new Error("La hoja de auditoría tardó demasiado en responder.")); else if (JSON.stringify(args).length > 6e3) rechazar(new Error("No se pudo subir (¿se fue el internet?). Intenta de nuevo: no se guardó nada.")); else porScript(fn, args, fin, rechazar);
    }));
   }));
+ }
+ // Las consultas (no guardan nada) se reintentan solas si el servidor no contesta: a veces una petición se queda esperando y la siguiente sale en 2 segundos.
+ const AUD_LECT = /^aud(Auditores|CambiosPend|Catalogo|Faltas|FichaOp|Historial|HistorialEquipo|MisRegistros|Puntos|PuntosPendientes|Resumen)$/;
+ function audLlamar(fn, args) {
+  if (!AUD_LECT.test(fn)) return audLlamar1(fn, args);
+  const intento = n => audLlamar1(fn, args, n < 2 ? 25e3 : 9e4).catch((er => {
+   if (n < 2 && er && /tardó demasiado/.test(er.message || "")) return intento(n + 1);
+   throw er;
+  }));
+  return intento(0);
  }
  window.audLlamar = audLlamar;
  
@@ -20853,4 +20863,4 @@ const AV = {
 </script>
 </body>
 </html>
-<!-- var HUELLA = '257788caa0fc' -->
+<!-- var HUELLA = '9bda00de33f6' -->
