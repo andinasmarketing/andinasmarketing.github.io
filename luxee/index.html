@@ -20,11 +20,11 @@ window.API_URL = "https://script.google.com/macros/s/AKfycby3GwgzMEi7DcXUkfCtX9J
  var n = 0, VER = "web 220", MSG = "No se pudo conectar con los datos de Google (" + VER + "). Si sigue pasando, avísale a supervisión.";
  document.addEventListener("DOMContentLoaded", (function() {
   var v = document.createElement("div");
-  v.textContent = VER;
+  v.textContent = VER + " · " + HUELLA.slice(0, 6);
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "63ba612126d2";
+ var HUELLA = "bc5e5d8a70bd";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -20903,4 +20903,4 @@ const AV = {
 </script>
 </body>
 </html>
-<!-- var HUELLA = '63ba612126d2' -->
+<!-- var HUELLA = 'bc5e5d8a70bd' -->
