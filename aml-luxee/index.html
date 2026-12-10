@@ -24,7 +24,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycbz2wbmC08tGISs2V011Vr0
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "50c7cd89f086";
+ var HUELLA = "e202b347f502";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -17921,7 +17921,35 @@ if (typeof MON_ICO !== "undefined") MON_ICO.aud = '<path d="M9 4h6l1 2h3v14H5V6h
   const txt = btn.textContent;
   btn.textContent = "Guardando…";
   audMsg("", "");
-  audLlamar(fn, [ audClaveMon(), p ]).then((r => {
+  // A veces el servidor guarda pero la respuesta no llega y la página se quedaba en «Guardando…» (y al repetir salían registros dobles).
+  // Si no hay respuesta, se revisa en la hoja si el registro ya quedó: si quedó, se da por guardado; si no, se avisa para repetir.
+  const t0 = Date.now(), antes = (AUD.mis && AUD.mis.filas || []).reduce(((m, r) => Math.max(m, r.fila || 0)), 0);
+  const selloMs = x => {
+   const m = /^(\d{2})\/(\d{2})\/(\d{4}) (\d{1,2}):(\d{2})/.exec(String(x || ""));
+   return m ? new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), Number(m[4]), Number(m[5]), 59).getTime() : 0;
+  };
+  const espera = ms => new Promise((ok => setTimeout(ok, ms)));
+  const revisar = n => audLlamar("audMisRegistros", [ audClaveMon(), audQuien() ]).then((d => {
+   const nuevas = (d && d.filas || []).filter((r => r.fila > antes && selloMs(r.sello) >= t0 - 12e4));
+   if (nuevas.length) {
+    AUD.mis = d;
+    return {
+     guardadas: nuevas.length,
+     verificado: true
+    };
+   }
+   if (n < 1) return espera(12e3).then((() => revisar(n + 1)));
+   throw new Error("El servidor no contestó y el registro NO quedó guardado. Toca «Guardar» otra vez.");
+  }), (er => {
+   if (/NO quedó guardado/.test(er.message || "")) throw er;
+   throw new Error("No hubo respuesta del servidor. ANTES de guardar otra vez, mira abajo en «Lo que registraste» si ya quedó, para no duplicarlo.");
+  }));
+  btn.textContent = "Guardando…";
+  audLlamar1(fn, [ audClaveMon(), p ], p && p.evidencias ? 15e4 : 4e4).catch((er => {
+   if (!/tardó demasiado/.test(er && er.message || "")) throw er;
+   btn.textContent = "Comprobando si quedó guardado…";
+   return espera(6e3).then((() => revisar(0)));
+  })).then((r => {
    btn.disabled = false;
    btn.textContent = txt;
    listo(r);
@@ -20860,4 +20888,4 @@ const AV = {
 </script>
 </body>
 </html>
-<!-- var HUELLA = '50c7cd89f086' -->
+<!-- var HUELLA = 'e202b347f502' -->
