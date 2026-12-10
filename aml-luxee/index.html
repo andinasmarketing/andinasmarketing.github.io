@@ -24,7 +24,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycbz2wbmC08tGISs2V011Vr0
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "126fb64ae877";
+ var HUELLA = "50c7cd89f086";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -1284,7 +1284,12 @@ document.getElementById("btnClear").onclick = () => {
  render();
 };
 
-document.getElementById("btnRefresh").onclick = () => cargar(true);
+document.getElementById("btnRefresh").onclick = () => {
+ try {
+  if (typeof NOVM !== "undefined" && NOVM.d && !NOVM.cargando) sgNovCargar(true, true);
+ } catch (e) {}
+ return cargar(true);
+};
 
 function filas(opts) {
  opts = opts || {};
@@ -3773,18 +3778,25 @@ function sgNovRango() {
  return [ r[0] < ymdMas(r[1], -61) ? ymdMas(r[1], -61) : r[0], r[1] > h ? h : r[1] ];
 }
 
-function sgNovCargar(forzar) {
+function sgNovCargar(forzar, callado) {
  const [a, b] = sgNovRango(), mon = SEGMON.mon ? nrm(SEGMON.mon).split(" ")[0] : "", k = a + "|" + b + "|" + mon;
  if (NOVM.cargando && NOVM.k === k && !forzar || !forzar && NOVM.k === k && NOVM.d) return;
  const tok = NOVM.tok = (NOVM.tok || 0) + 1;
  NOVM.cargando = true;
  NOVM.desde = Date.now();
+ const mismo = NOVM.k === k;
  NOVM.k = k;
- NOVM.d = null;
+ if (!(callado && mismo)) NOVM.d = null;
  NOVM.ver = 3000;
  const fin = d => {
   if (tok !== NOVM.tok) return;
   NOVM.cargando = false;
+  if (callado && mismo && NOVM.d && (!d || d.ok === false || !d.filas)) {
+   NOVM.t = Date.now();
+   if (SEGMON.tab === "nov") sgNovRender();
+   return;
+  }
+  NOVM.t = Date.now();
   NOVM.d = d || {
    ok: false
   };
@@ -3828,7 +3840,7 @@ function sgNovCargar(forzar) {
   ok: false,
   error: er.message
  })));
- NOVM.dig = null;
+ if (!(callado && mismo)) NOVM.dig = null;
  const kd = k;
  const finD = t => {
   let d0 = null;
@@ -3879,6 +3891,7 @@ function sgNovRender() {
   return;
  }
  const d = NOVM.d;
+ if (!NOVM.cargando && Date.now() - (NOVM.t || 0) > 12e4) sgNovCargar(true, true);
  if (d.filas) d.filas.forEach((r => {
   r.fecha = fechaTurnoReg(r.fecha, r.turno, r.sello);
  }));
@@ -20847,4 +20860,4 @@ const AV = {
 </script>
 </body>
 </html>
-<!-- var HUELLA = '126fb64ae877' -->
+<!-- var HUELLA = '50c7cd89f086' -->
