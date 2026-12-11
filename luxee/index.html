@@ -24,7 +24,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycby3GwgzMEi7DcXUkfCtX9J
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "ea84acb1c4f6";
+ var HUELLA = "bf296c49ff61";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -18295,10 +18295,13 @@ if (typeof MON_ICO !== "undefined") MON_ICO.aud = '<path d="M9 4h6l1 2h3v14H5V6h
    }
    let sec = gOp ? Array.prototype.find.call(tb.querySelectorAll(".au-tg"), (s => s.dataset.g === gOp.grupo)) : null;
    if (!sec) {
-    sec = tb.querySelector(".au-tg-cob");
+    // Una caja por cada persona que cubrió (antes iban todas revueltas en «Coberturas de este turno»)
+    const kq = nB(c.cubre) || "?";
+    sec = Array.prototype.find.call(tb.querySelectorAll(".au-tg-cob"), (s0 => s0.dataset.cobq === kq));
     if (!sec) {
-     tb.insertAdjacentHTML("afterbegin", '<section class="au-tg au-tg-cob" data-g="__COB"><header><b>Coberturas de este turno</b><span>Quien cubrió no es de ningún grupo</span></header></section>');
+     tb.insertAdjacentHTML("afterbegin", '<section class="au-tg au-tg-cob" data-g="__COB"><header><b>' + (c.cubre ? e(t(c.cubre)) : "Coberturas de este turno") + "</b><span>Cubrió perfiles en este turno · no es de ningún grupo</span></header></section>");
      sec = tb.querySelector(".au-tg-cob");
+     sec.dataset.cobq = kq;
     }
    }
    const tmp = document.createElement("div");
@@ -20926,4 +20929,4 @@ const AV = {
 </script>
 </body>
 </html>
-<!-- var HUELLA = 'ea84acb1c4f6' -->
+<!-- var HUELLA = 'bf296c49ff61' -->
