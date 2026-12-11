@@ -24,7 +24,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycby3GwgzMEi7DcXUkfCtX9J
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "bc5e5d8a70bd";
+ var HUELLA = "ea84acb1c4f6";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -18263,13 +18263,36 @@ if (typeof MON_ICO !== "undefined") MON_ICO.aud = '<path d="M9 4h6l1 2h3v14H5V6h
   // Se quitan las tarjetas de coberturas que ya no aplican (otra fecha u otro turno, o ya tienen control), salvo las ya escritas o guardadas
   lista().forEach((x => {
    const sigue = x.dataset.cob === k && cobs.some((c => nB(c.p) === nB(x.dataset.perfil)));
-   if (!sigue && !x.classList.contains("au-ok") && !x.querySelector(".t-cartas").value) x.remove();
+   if (!sigue && !x.classList.contains("au-ok") && !x.querySelector(".t-cartas").value) {
+    if (x.hasAttribute("data-dod")) {
+     x.hidden = true;
+     delete x.dataset.cob;
+     x.classList.remove("au-tp-cob");
+     const sm = x.querySelector(".au-cob-t");
+     if (sm) sm.remove();
+    } else x.remove();
+   }
   }));
   cobs.forEach((c => {
    const g = (C.grupos || []).find((x => x.perfiles.some((p => nB(p) === nB(c.p))))), perfil = g ? g.perfiles.find((p => nB(p) === nB(c.p))) : String(c.p || "").toUpperCase();
    if (lista().some((x => x.dataset.cob === k && x.dataset.perfil === perfil))) return;
    const op = (C.operadores || []).concat(C.cubren || []).find((o => nB(o) === nB(c.cubre))) || "";
    const gOp = (C.grupos || []).find((x => nB(x.operadores[AUD.turno]) === nB(c.cubre))) || (C.grupos || []).find((x => Object.keys(x.operadores || {}).some((kk => nB(x.operadores[kk]) === nB(c.cubre)))));
+   // Si quien cubrió es de Los Dodgers, el perfil sale dentro de su propio grupo (no en una caja aparte de «Coberturas de este turno»)
+   const esVol = typeof volantes === "function" && volantes().some((v => nB(v) === nB(c.cubre)));
+   const trD = esVol && g ? Array.prototype.find.call(tb.querySelectorAll(".au-tg-dod [data-dod]"), (x => x.dataset.perfil === perfil && x.dataset.g === g.grupo)) : null;
+   if (trD) {
+    trD.hidden = false;
+    trD.dataset.cob = k;
+    trD.classList.add("au-tp-cob");
+    const soD = trD.querySelector(".t-op");
+    if (op) soD.value = op;
+    soD.dataset.tocado = "1";
+    if (!trD.querySelector(".au-cob-t")) trD.querySelector(".au-tp-n b").insertAdjacentHTML("afterend", '<small class="au-cob-t">Cubrió perfil · de ' + e(t("GRUPO " + g.grupo)) + (c.sup ? "" : " · obligatorio") + "</small>");
+    const dv = q("#auDodVacio");
+    if (dv) dv.hidden = true;
+    return;
+   }
    let sec = gOp ? Array.prototype.find.call(tb.querySelectorAll(".au-tg"), (s => s.dataset.g === gOp.grupo)) : null;
    if (!sec) {
     sec = tb.querySelector(".au-tg-cob");
@@ -20903,4 +20926,4 @@ const AV = {
 </script>
 </body>
 </html>
-<!-- var HUELLA = 'bc5e5d8a70bd' -->
+<!-- var HUELLA = 'ea84acb1c4f6' -->
