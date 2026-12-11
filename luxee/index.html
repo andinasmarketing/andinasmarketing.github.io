@@ -24,7 +24,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycby3GwgzMEi7DcXUkfCtX9J
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "c712055132ed";
+ var HUELLA = "4b3f99807e4c";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -18220,7 +18220,7 @@ if (typeof MON_ICO !== "undefined") MON_ICO.aud = '<path d="M9 4h6l1 2h3v14H5V6h
   pend(false);
   if (!cobs.length) box.innerHTML = "✓ Quedó registrado que <b>no hubo coberturas</b> en " + e(cuando) + (d.declQuien ? " (" + e(t(d.declQuien)) + ")" : "") + '. <button type="button" class="au-cob-l" id="auCobSi">Sí hubo: registrar una cobertura</button>'; else {
    const falt = cobs.filter((c => !c.tareas && !c.sup)).length;
-   box.innerHTML = "<b>Coberturas de " + e(cuando) + "</b>" + (falt ? " · falta el control de tareas de " + falt + (falt === 1 ? " perfil" : " perfiles") + " (es obligatorio: sin eso no puedes terminar tu turno)" : " · todas con su control de tareas") + "<ul>" + cobs.map((c => "<li>" + (c.tareas ? "✓ " : c.sup ? "• " : "⚠ ") + "<b>" + e(t(c.p)) + "</b> · cubrió " + e(t(c.cubre)) + (c.tareas ? " · ya tiene control de tareas" : c.sup ? " · cubrió supervisión (no es obligatorio)" : " · <b>falta el control de tareas</b>") + "</li>")).join("") + "</ul>" + (falt ? "<small>Las tarjetas de esos perfiles ya están abajo, marcadas «Cubrió perfil», en el grupo del operador que cubrió.</small>" : "") + '<button type="button" class="au-cob-l" id="auCobSi" style="margin-left:0">Registrar otra cobertura</button>';
+   box.innerHTML = "<b>Coberturas de " + e(cuando) + "</b>" + (falt ? " · falta el control de tareas de " + falt + (falt === 1 ? " perfil" : " perfiles") + " (es obligatorio: sin eso no puedes terminar tu turno)" : " · todas con su control de tareas") + "<ul>" + cobs.map((c => "<li>" + (c.tareas ? "✓ " : c.sup ? "• " : "⚠ ") + "<b>" + e(t(c.p)) + "</b> · cubrió " + e(t(c.cubre)) + (c.tareas ? " · ya tiene control de tareas" : c.sup ? " · cubrió supervisión (no lleva control de tareas)" : " · <b>falta el control de tareas</b>") + "</li>")).join("") + "</ul>" + (falt ? "<small>Las tarjetas de esos perfiles ya están abajo, marcadas «Cubrió perfil», en el grupo del operador que cubrió.</small>" : "") + '<button type="button" class="au-cob-l" id="auCobSi" style="margin-left:0">Registrar otra cobertura</button>';
   }
   q("#auCobSi").onclick = irCob;
   // Si quien cubrió es un supervisor no se hace control de tareas: no se le arma tarjeta
@@ -20930,4 +20930,4 @@ const AV = {
 </script>
 </body>
 </html>
-<!-- var HUELLA = 'c712055132ed' -->
+<!-- var HUELLA = '4b3f99807e4c' -->
