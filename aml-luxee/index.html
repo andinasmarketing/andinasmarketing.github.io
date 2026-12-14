@@ -24,7 +24,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycbz2wbmC08tGISs2V011Vr0
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "ff40f399b53a";
+ var HUELLA = "009c4e115205";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -18220,7 +18220,7 @@ if (typeof MON_ICO !== "undefined") MON_ICO.aud = '<path d="M9 4h6l1 2h3v14H5V6h
   pend(false);
   if (!cobs.length) box.innerHTML = "✓ Quedó registrado que <b>no hubo coberturas</b> en " + e(cuando) + (d.declQuien ? " (" + e(t(d.declQuien)) + ")" : "") + '. <button type="button" class="au-cob-l" id="auCobSi">Sí hubo: registrar una cobertura</button>'; else {
    const falt = cobs.filter((c => !c.tareas && !c.sup)).length;
-   box.innerHTML = "<b>Coberturas de " + e(cuando) + "</b>" + (falt ? " · falta el control de tareas de " + falt + (falt === 1 ? " perfil" : " perfiles") + " (es obligatorio: sin eso no puedes terminar tu turno)" : " · todas con su control de tareas") + "<ul>" + cobs.map((c => "<li>" + (c.tareas ? "✓ " : c.sup ? "• " : "⚠ ") + "<b>" + e(t(c.p)) + "</b> · cubrió " + e(t(c.cubre)) + (c.tareas ? " · ya tiene control de tareas" : c.sup ? " · cubrió supervisión (no lleva control de tareas)" : " · <b>falta el control de tareas</b>") + "</li>")).join("") + "</ul>" + (falt ? "<small>Las tarjetas de esos perfiles ya están abajo, marcadas «Cubrió perfil», en el grupo del operador que cubrió.</small>" : "") + '<button type="button" class="au-cob-l" id="auCobSi" style="margin-left:0">Registrar otra cobertura</button>';
+   box.innerHTML = "<b>Coberturas de " + e(cuando) + "</b>" + (falt ? " · falta el control de tareas de " + falt + (falt === 1 ? " perfil" : " perfiles") + " (es obligatorio: sin eso no puedes terminar tu turno)" : " · todas con su control de tareas") + "<ul>" + cobs.map((c => "<li>" + (c.tareas ? "✓ " : c.sup ? "• " : "⚠ ") + "<b>" + e(t(c.p)) + "</b> · cubrió " + e(t(c.cubre)) + (c.tareas ? " · ya tiene control de tareas" : c.sup ? " · cubrió supervisión (no lleva control de tareas)" : " · <b>falta el control de tareas</b>") + "</li>")).join("") + "</ul>" + (falt ? "<small>Las tarjetas de esos perfiles ya están abajo, marcadas «Cubrió perfil», en el grupo del operador que cubrió. Si solo cubrió una parte del turno, registra también la tarjeta normal del perfil con su operador titular (en su grupo): se guardan las dos.</small>" : "") + '<button type="button" class="au-cob-l" id="auCobSi" style="margin-left:0">Registrar otra cobertura</button>';
   }
   q("#auCobSi").onclick = irCob;
   // Si quien cubrió es un supervisor no se hace control de tareas: no se le arma tarjeta
@@ -18263,11 +18263,12 @@ if (typeof MON_ICO !== "undefined") MON_ICO.aud = '<path d="M9 4h6l1 2h3v14H5V6h
   const k = AUD.cob.k, lista = () => Array.prototype.slice.call(tb.querySelectorAll("[data-cob]"));
   // Se quitan las tarjetas de coberturas que ya no aplican (otra fecha u otro turno, o ya tienen control), salvo las ya escritas o guardadas
   lista().forEach((x => {
-   const sigue = x.dataset.cob === k && cobs.some((c => nB(c.p) === nB(x.dataset.perfil)));
+   const sigue = x.dataset.cob === k && cobs.some((c => nB(c.p) === nB(x.dataset.perfil) && (!x.dataset.cobop || x.dataset.cobop === (nB(c.cubre) || "?"))));
    if (!sigue && !x.classList.contains("au-ok") && !x.querySelector(".t-cartas").value) {
     if (x.hasAttribute("data-dod")) {
      x.hidden = true;
      delete x.dataset.cob;
+     delete x.dataset.cobop;
      x.classList.remove("au-tp-cob");
      const sm = x.querySelector(".au-cob-t");
      if (sm) sm.remove();
@@ -18276,15 +18277,18 @@ if (typeof MON_ICO !== "undefined") MON_ICO.aud = '<path d="M9 4h6l1 2h3v14H5V6h
   }));
   cobs.forEach((c => {
    const g = (C.grupos || []).find((x => x.perfiles.some((p => nB(p) === nB(c.p))))), perfil = g ? g.perfiles.find((p => nB(p) === nB(c.p))) : String(c.p || "").toUpperCase();
-   if (lista().some((x => x.dataset.cob === k && x.dataset.perfil === perfil))) return;
+   // Una tarjeta por cada persona que cubrió ese perfil; la del operador titular sigue aparte en su grupo (se registran las dos)
+   const kop = nB(c.cubre) || "?";
+   if (lista().some((x => x.dataset.cob === k && x.dataset.perfil === perfil && (x.dataset.cobop || kop) === kop))) return;
    const op = (C.operadores || []).concat(C.cubren || []).find((o => nB(o) === nB(c.cubre))) || "";
    const gOp = (C.grupos || []).find((x => nB(x.operadores[AUD.turno]) === nB(c.cubre))) || (C.grupos || []).find((x => Object.keys(x.operadores || {}).some((kk => nB(x.operadores[kk]) === nB(c.cubre)))));
    // Si quien cubrió es de Los Dodgers, el perfil sale dentro de su propio grupo (no en una caja aparte de «Coberturas de este turno»)
    const esVol = typeof volantes === "function" && volantes().some((v => nB(v) === nB(c.cubre)));
-   const trD = esVol && g ? Array.prototype.find.call(tb.querySelectorAll(".au-tg-dod [data-dod]"), (x => x.dataset.perfil === perfil && x.dataset.g === g.grupo)) : null;
+   const trD = esVol && g ? Array.prototype.find.call(tb.querySelectorAll(".au-tg-dod [data-dod]"), (x => x.dataset.perfil === perfil && x.dataset.g === g.grupo && !(x.dataset.cob === k && x.dataset.cobop && x.dataset.cobop !== kop))) : null;
    if (trD) {
     trD.hidden = false;
     trD.dataset.cob = k;
+    trD.dataset.cobop = kop;
     trD.classList.add("au-tp-cob");
     const soD = trD.querySelector(".t-op");
     if (op) soD.value = op;
@@ -18309,6 +18313,7 @@ if (typeof MON_ICO !== "undefined") MON_ICO.aud = '<path d="M9 4h6l1 2h3v14H5V6h
    tmp.innerHTML = filaT(perfil, g ? g.grupo : "", op);
    const tp = tmp.firstChild;
    tp.dataset.cob = k;
+   tp.dataset.cobop = kop;
    tp.classList.add("au-tp-cob");
    const so = tp.querySelector(".t-op");
    if (op) so.value = op; else if (c.cubre) {
@@ -20915,4 +20920,4 @@ const AV = {
 </script>
 </body>
 </html>
-<!-- var HUELLA = 'ff40f399b53a' -->
+<!-- var HUELLA = '009c4e115205' -->
