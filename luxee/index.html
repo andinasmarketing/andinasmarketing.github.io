@@ -24,7 +24,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycby3GwgzMEi7DcXUkfCtX9J
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "0e7ac37a2269";
+ var HUELLA = "80df43793521";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -7232,7 +7232,8 @@ function deudasOp(o) {
   let lleva = 0;
   const piezas = [];
   extras.forEach((x => {
-   if (x.d === f || x.min <= 0 || lleva >= debeMin) return;
+   // Solo cuentan las horas de más trabajadas DESPUÉS del día que faltó (antes se tomaban también horas viejas, de hasta 60 días atrás)
+   if (x.d <= f || x.min <= 0 || lleva >= debeMin) return;
    const usa = Math.min(x.min, debeMin - lleva);
    x.min -= usa;
    lleva += usa;
@@ -20935,4 +20936,4 @@ const AV = {
 </script>
 </body>
 </html>
-<!-- var HUELLA = '0e7ac37a2269' -->
+<!-- var HUELLA = '80df43793521' -->
