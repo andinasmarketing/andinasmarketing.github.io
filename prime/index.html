@@ -40,7 +40,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycbwPNWI_lbA2wCkYpPwyY8a
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "73bd1978330f";
+ var HUELLA = "98d8a047e6ba";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -7248,8 +7248,9 @@ function deudasOp(o) {
   let lleva = 0;
   const piezas = [];
   extras.forEach((x => {
-   // Solo cuentan las horas de más trabajadas DESPUÉS del día que faltó (antes se tomaban también horas viejas, de hasta 60 días atrás)
-   if (x.d <= f || x.min <= 0 || lleva >= debeMin) return;
+   // Cuentan las horas de más de la MISMA SEMANA en que faltó (p. ej. vino en su día libre antes de faltar) y las de después.
+   // No se toman horas viejas de semanas anteriores (antes se usaban las de hasta 60 días atrás).
+   if (x.d === f || x.d < ymdMas(f, -((new Date(f + "T12:00:00").getDay() + 6) % 7)) || x.min <= 0 || lleva >= debeMin) return;
    const usa = Math.min(x.min, debeMin - lleva);
    x.min -= usa;
    lleva += usa;
@@ -20937,4 +20938,4 @@ const AV = {
 </script>
 </body>
 </html>
-<!-- var HUELLA = '73bd1978330f' -->
+<!-- var HUELLA = '98d8a047e6ba' -->
