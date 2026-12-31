@@ -24,7 +24,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycbz2wbmC08tGISs2V011Vr0
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "b5082feadcf5";
+ var HUELLA = "b44eecbcf6d0";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -6563,13 +6563,15 @@ function retrHoyPintar() {
   if (el) el.remove();
   return;
  }
- if (!el || el.parentNode !== v) {
+ // Va dentro de la columna centrada de la vista (la «.wrap» si la tiene), debajo de su encabezado: así queda del mismo ancho en todas
+ const cont = v.querySelector(":scope > .wrap") || v;
+ if (!el || el.parentNode !== cont) {
   if (el) el.remove();
   el = document.createElement("section");
   el.id = "retrHoy";
   el.className = "retr-hoy";
-  const cab = v.querySelector(".pt-cab");
-  if (cab && cab.parentNode === v) cab.insertAdjacentElement("afterend", el); else v.insertBefore(el, v.firstChild);
+  const cab = cont.querySelector(":scope > .pt-cab, :scope > .estado");
+  if (cab) cab.insertAdjacentElement("afterend", el); else cont.insertBefore(el, cont.firstChild);
  }
  const hh = new Date, m = hh.getHours() * 60 + hh.getMinutes(), cur = m < 375 ? "n" : m < 855 ? "m" : m < 1335 ? "t" : "n2";
  const N = x => Number(x) || 0, total = N(d.noche) + N(d.manana) + N(d.tarde);
@@ -21101,4 +21103,4 @@ const AV = {
 </script>
 </body>
 </html>
-<!-- var HUELLA = 'b5082feadcf5' -->
+<!-- var HUELLA = 'b44eecbcf6d0' -->
