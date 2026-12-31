@@ -40,7 +40,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycbwPNWI_lbA2wCkYpPwyY8a
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "69a27b3ccecf";
+ var HUELLA = "baf7d441f780";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -6590,7 +6590,7 @@ function retrHoyPintar() {
  const hh = new Date, m = hh.getHours() * 60 + hh.getMinutes(), cur = m < 375 ? "n" : m < 855 ? "m" : m < 1335 ? "t" : "n2";
  const N = x => Number(x) || 0, total = N(d.noche) + N(d.manana) + N(d.tarde);
  const I = typeof ICO !== "undefined" ? ICO : {};
- const caja = (ico, t, n, on, tot) => '<div class="rh-c' + (on ? " rh-on" : "") + (tot ? " rh-tot" : "") + '">' + (on ? '<span class="rh-tag">EN CURSO</span>' : "") + '<div class="rh-l">' + (ico || "") + t + "</div><b>" + n + "</b></div>";
+ const caja = (ico, t, n, on, tot) => '<div class="rh-c' + (on ? " rh-on" : "") + (tot ? " rh-tot" : "") + '">' + '<div class="rh-l">' + (ico || "") + t + "</div><b>" + n + "</b></div>";
  const html = '<h4><em>Clientes retraídos hoy <i class="rh-vivo"><u></u>EN VIVO</i></em><span>Actualizado ' + esc(d.hora || "") + '</span></h4><div class="rh-f">' + caja(I.luna, "Noche", N(d.noche), cur === "n") + caja(I.sol, "Mañana", N(d.manana), cur === "m") + caja(I.tarde, "Tarde", N(d.tarde), cur === "t") + caja(I.grupo, "Total del día", total, false, true) + (cur === "n2" ? caja(I.luna, "Noche que empieza", N(d.nocheEnCurso), true) : "") + "</div>";
  if (el.dataset.f !== html) {
   el.dataset.f = html;
@@ -21117,4 +21117,4 @@ const AV = {
 </script>
 </body>
 </html>
-<!-- var HUELLA = '69a27b3ccecf' -->
+<!-- var HUELLA = 'baf7d441f780' -->
