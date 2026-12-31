@@ -24,7 +24,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycbz2wbmC08tGISs2V011Vr0
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "1ac1eb0a1567";
+ var HUELLA = "772a285dc7d8";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -6523,13 +6523,14 @@ const RETR = {
  ocupado: false
 };
 
-const RETR_VISTAS = [ "vistaMon", "vistaOp", "vistaPts", "vistaNtOp", "vistaCliMis", "vistaCliRk", "vistaPtsGen", "vistaDash", "vistaSupInicio" ];
-
+// La franja sale en todas las vistas (operadores, monitores y supervisión), menos en la pantalla de «elegir cómo entrar»
 function retrVista() {
  if (window.ES_PRIME === false) return null;
- for (const id of RETR_VISTAS) {
-  const v = document.getElementById(id);
-  if (v && !v.hidden) return v;
+ const vs = document.querySelectorAll('[id^="vista"]');
+ for (const v of vs) {
+  if (v.id === "vistaInicio" || v.hidden || !v.offsetParent) continue;
+  if (v.parentElement && v.parentElement.closest('[id^="vista"]')) continue;
+  return v;
  }
  return null;
 }
@@ -21100,4 +21101,4 @@ const AV = {
 </script>
 </body>
 </html>
-<!-- var HUELLA = '1ac1eb0a1567' -->
+<!-- var HUELLA = '772a285dc7d8' -->
