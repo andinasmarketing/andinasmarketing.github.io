@@ -24,7 +24,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycby3GwgzMEi7DcXUkfCtX9J
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "f21bbe4daca3";
+ var HUELLA = "45dab0a8e65f";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -6523,13 +6523,10 @@ const RETR = {
  ocupado: false
 };
 
-const RETR_VISTAS = [ "vistaMon", "vistaPtsGen", "vistaDash", "vistaSupInicio" ];
+const RETR_VISTAS = [ "vistaMon", "vistaOp", "vistaPts", "vistaNtOp", "vistaCliMis", "vistaCliRk", "vistaPtsGen", "vistaDash", "vistaSupInicio" ];
 
 function retrVista() {
  if (window.ES_PRIME === false) return null;
- // Operadores: solo en la pestaña «Ranking del bono»
- const vo = document.getElementById("vistaOp"), rk = document.getElementById("op_vRanking");
- if (vo && !vo.hidden && rk && !rk.hidden) return rk;
  for (const id of RETR_VISTAS) {
   const v = document.getElementById(id);
   if (v && !v.hidden) return v;
@@ -21118,4 +21115,4 @@ const AV = {
 </script>
 </body>
 </html>
-<!-- var HUELLA = 'f21bbe4daca3' -->
+<!-- var HUELLA = '45dab0a8e65f' -->
