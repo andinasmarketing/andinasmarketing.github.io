@@ -24,7 +24,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycby3GwgzMEi7DcXUkfCtX9J
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "91d083b021f8";
+ var HUELLA = "be52a1088541";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -6590,6 +6590,27 @@ setInterval((() => {
   retrHoyPedir(false);
  } catch (e) {}
 }), 15e3);
+
+/***************** El título lleva siempre el año en curso (PRIME 2027, AML 2027, LUXEE 2027) *****************/
+(function() {
+ const poner = () => {
+  try {
+   const an = String((new Date).getFullYear()), el = document.getElementById("titulo");
+   if (el) {
+    const t = String(el.textContent || "").trim(), n = /20\d{2}/.test(t) ? t.replace(/20\d{2}/, an) : t ? t + " " + an : t;
+    if (n !== t) el.textContent = n;
+   }
+   const d = document.title, m = d.match(/^(.*?)( · Andinas Marketing)$/);
+   if (m) {
+    const b = m[1].trim(), nb = /20\d{2}/.test(b) ? b.replace(/20\d{2}/, an) : b + " " + an;
+    if (nb !== b) document.title = nb + m[2];
+   }
+  } catch (e) {}
+ };
+ poner();
+ document.addEventListener("DOMContentLoaded", poner);
+ setInterval(poner, 3e3);
+})();
 
 function monDigBloqueo(otro) {
  const t = typeof MON !== "undefined" && MON.turno && !(typeof monEsSup === "function" && monEsSup()) ? MON.turno : null, d = !otro && t && t.dig && t.dig.n > 0 ? t.dig : null;
@@ -21119,4 +21140,4 @@ const AV = {
 </script>
 </body>
 </html>
-<!-- var HUELLA = '91d083b021f8' -->
+<!-- var HUELLA = 'be52a1088541' -->
