@@ -24,7 +24,7 @@ window.API_URL = "https://script.google.com/macros/s/AKfycby3GwgzMEi7DcXUkfCtX9J
   v.style.cssText = "position:fixed;right:8px;bottom:6px;font:11px sans-serif;opacity:.45;pointer-events:none;z-index:9999";
   document.body.appendChild(v);
  }));
- var HUELLA = "05a561ebd6bd";
+ var HUELLA = "70f46e9ce01a";
  var versionLuego = 0;
  function revisarVersion() {
   // «Más tarde» se respeta 30 minutos (antes volvía a salir a los 3 min y cada vez que se regresaba a la pestaña)
@@ -11762,7 +11762,7 @@ document.getElementById("navInicio").onclick = () => {
  caja.setAttribute("role", "alert");
  document.body.appendChild(caja);
  const st = document.createElement("style");
- st.textContent = "#avisoTurno{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:60;width:min(760px,calc(100% - 32px));background:#15161A;color:#fff;border:1.5px solid #D4A82A;border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.35);padding:14px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:14px;line-height:1.4}" + "#avisoTurno[hidden]{display:none}#avisoTurno .at-i{width:38px;height:38px;border-radius:50%;background:#D4A82A;color:#15161A;display:grid;place-items:center;font-weight:800;font-size:20px;flex:none;animation:atPulso 1.6s infinite}" + "#avisoTurno b{color:#E7C35A}#avisoTurno .at-t{flex:1;min-width:220px}#avisoTurno .at-b{display:flex;gap:8px;flex-wrap:wrap}#avisoTurno a,#avisoTurno button{font:inherit;font-weight:700;border-radius:999px;padding:8px 14px;cursor:pointer;text-decoration:none;border:1px solid #D4A82A}" + "#avisoTurno a{background:#D4A82A;color:#15161A}#avisoTurno button{background:transparent;color:#E7C35A}@keyframes atPulso{0%,100%{box-shadow:0 0 0 0 rgba(212,168,42,.6)}50%{box-shadow:0 0 0 8px rgba(212,168,42,0)}}";
+ st.textContent = "body.con-pausabar #avisoTurno{bottom:210px}#avisoTurno{position:fixed;right:16px;bottom:16px;z-index:60;width:min(380px,calc(100% - 32px));background:#15161A;color:#fff;border:1.5px solid #D4A82A;border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.35);padding:14px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:14px;line-height:1.4}" + "#avisoTurno[hidden]{display:none}#avisoTurno .at-i{width:38px;height:38px;border-radius:50%;background:#D4A82A;color:#15161A;display:grid;place-items:center;font-weight:800;font-size:20px;flex:none;animation:atPulso 1.6s infinite}" + "#avisoTurno b{color:#E7C35A}#avisoTurno .at-t{flex:1;min-width:220px}#avisoTurno .at-b{display:flex;gap:8px;flex-wrap:wrap}#avisoTurno a,#avisoTurno button{font:inherit;font-weight:700;border-radius:999px;padding:8px 14px;cursor:pointer;text-decoration:none;border:1px solid #D4A82A}" + "#avisoTurno a{background:#D4A82A;color:#15161A}#avisoTurno button{background:transparent;color:#E7C35A}@keyframes atPulso{0%,100%{box-shadow:0 0 0 0 rgba(212,168,42,.6)}50%{box-shadow:0 0 0 8px rgba(212,168,42,0)}}";
  document.head.appendChild(st);
  const ver = () => {
   const d = A.d, sale = A.op && d && d.marco && d.salida && ROL === "op" && Date.now() > A.cerrado;
@@ -21115,4 +21115,4 @@ const AV = {
 </script>
 </body>
 </html>
-<!-- var HUELLA = '05a561ebd6bd' -->
+<!-- var HUELLA = '70f46e9ce01a' -->
